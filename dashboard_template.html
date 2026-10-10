@@ -1,0 +1,1023 @@
+<title>Attrition Atlas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Public+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: fixed left rail (pages) + sticky filter bar; each page = So-what line → L1 KPI strip → L2 chart grid → L3 detail. */
+:root{
+  --bg:#f4f6f8; --surface:#ffffff; --surface2:#eef1f5; --fg:#15202c; --fg2:#3d4a59; --muted:#677486;
+  --line:#dbe1e8; --grid:#e8ecf1; --axis:#c3ccd6;
+  --accent:#264f8c; --accent-soft:#e3ebf6;
+  --left:#d4572e; --stay:#6f8aa6; --smalln:#b9c0c8;
+  --good:#1d7a48; --bad:#b8361f;
+  --c1:#2a78d6; --c2:#1baf7a; --c3:#4a3aa7;
+  --div-neg:#2f6fbf; --div-mid:#ecebe7; --div-pos:#c9372c;
+  --seq0:#fdf1eb; --seq1:#f3b496; --seq2:#cf5a32; --seq3:#7a2309;
+  --shadow:0 1px 2px rgba(21,32,44,.06),0 4px 14px rgba(21,32,44,.05);
+  --f-display:"Bricolage Grotesque","Public Sans",system-ui,sans-serif;
+  --f-body:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1216; --surface:#171b20; --surface2:#1e242b; --fg:#e8edf2; --fg2:#c2cbd5; --muted:#8e9aa8;
+  --line:#2a3139; --grid:#232a31; --axis:#3a434d; --accent:#86aee6; --accent-soft:#1f2c3d;
+  --left:#e0603a; --stay:#7c95b2; --smalln:#4a525b; --good:#3fbf7a; --bad:#f07a5c;
+  --c1:#3987e5; --c2:#199e70; --c3:#9085e9;
+  --div-neg:#4f8fe0; --div-mid:#33373c; --div-pos:#e85a4c;
+  --seq0:#2a211d; --seq1:#6e3524; --seq2:#c95a36; --seq3:#ffb18f;
+  --shadow:0 1px 2px rgba(0,0,0,.3); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1216; --surface:#171b20; --surface2:#1e242b; --fg:#e8edf2; --fg2:#c2cbd5; --muted:#8e9aa8;
+  --line:#2a3139; --grid:#232a31; --axis:#3a434d; --accent:#86aee6; --accent-soft:#1f2c3d;
+  --left:#e0603a; --stay:#7c95b2; --smalln:#4a525b; --good:#3fbf7a; --bad:#f07a5c;
+  --c1:#3987e5; --c2:#199e70; --c3:#9085e9;
+  --div-neg:#4f8fe0; --div-mid:#33373c; --div-pos:#e85a4c;
+  --seq0:#2a211d; --seq1:#6e3524; --seq2:#c95a36; --seq3:#ffb18f;
+  --shadow:0 1px 2px rgba(0,0,0,.3); color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:14px;line-height:1.45}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100%}
+/* rail */
+.rail{position:sticky;top:env(safe-area-inset-top,0px);height:100vh;overflow:auto;background:var(--surface);border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:18px}
+.brand{font-family:var(--f-display);font-weight:700;font-size:20px;letter-spacing:-.01em;line-height:1.1}
+.brand small{display:block;font-family:var(--f-body);font-weight:500;font-size:11.5px;color:var(--muted);letter-spacing:0;margin-top:4px}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav button{all:unset;cursor:pointer;display:grid;grid-template-columns:22px 1fr;gap:6px;padding:7px 9px;border-radius:7px;color:var(--fg2);font-size:13.5px}
+.nav button span.n{font-variant-numeric:tabular-nums;color:var(--muted);font-size:12px;padding-top:1px}
+.nav button small{grid-column:2;color:var(--muted);font-size:11px;margin-top:-2px}
+.nav button:hover{background:var(--surface2)}
+.nav button[aria-current="page"]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.nav button:focus-visible{outline:2px solid var(--accent)}
+.rail .foot{margin-top:auto;display:flex;flex-direction:column;gap:8px;font-size:12px;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:7px;padding:6px 11px;cursor:pointer;font-size:13px;white-space:nowrap}
+.btn:hover{border-color:var(--axis);background:var(--surface2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.btn.primary:hover{filter:brightness(1.08);background:var(--accent)}
+/* main */
+main{min-width:0;padding-inline:24px;padding-block:0 48px}
+.fbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);padding-block:12px 10px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.frow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.fd{position:relative}
+.fd>summary{list-style:none;cursor:pointer;border:1px solid var(--line);background:var(--surface);border-radius:7px;padding:5px 10px;font-size:12.5px;color:var(--fg2);user-select:none}
+.fd>summary::-webkit-details-marker{display:none}
+.fd>summary::after{content:"▾";margin-left:6px;color:var(--muted)}
+.fd.on>summary{border-color:var(--accent);color:var(--accent);background:var(--accent-soft);font-weight:600}
+.fd .menu{position:absolute;top:calc(100% + 4px);left:0;z-index:30;background:var(--surface);border:1px solid var(--line);border-radius:9px;box-shadow:var(--shadow);padding:6px;min-width:200px;max-height:320px;overflow:auto}
+.fd .menu label{display:flex;gap:8px;align-items:center;padding:5px 7px;border-radius:5px;cursor:pointer;font-size:13px;white-space:nowrap}
+.fd .menu label:hover{background:var(--surface2)}
+.fd .menu label em{font-style:normal;color:var(--muted);margin-left:auto;font-size:11.5px;font-variant-numeric:tabular-nums}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--surface)}
+.seg button{all:unset;cursor:pointer;padding:5px 10px;font-size:12.5px;color:var(--fg2)}
+.seg button[aria-pressed="true"]{background:var(--fg);color:var(--surface)}
+.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.crumbs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px;color:var(--muted);min-height:26px}
+.chip{display:inline-flex;align-items:center;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:2px 4px 2px 10px;color:var(--fg)}
+.chip b{font-weight:600;color:var(--muted);font-size:11.5px}
+.chip button{all:unset;cursor:pointer;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;color:var(--muted)}
+.chip button:hover{background:var(--surface2);color:var(--fg)}
+.spacer{flex:1}
+/* page */
+.ph{padding-block:22px 4px;display:flex;flex-direction:column;gap:6px}
+.eyebrow{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.eyebrow a{color:var(--accent);text-decoration:none;letter-spacing:0;text-transform:none;font-size:12.5px}
+.eyebrow a:hover{text-decoration:underline}
+h1{font-family:var(--f-display);font-weight:700;font-size:clamp(24px,3vw,32px);letter-spacing:-.015em;margin:0;line-height:1.1;text-wrap:balance}
+.sowhat{font-size:15.5px;color:var(--fg);max-width:85ch;margin:2px 0 0;padding-left:12px;border-left:3px solid var(--left)}
+.sowhat b{font-weight:700}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-block:16px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:11px 13px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.kpi .l{font-size:11.5px;color:var(--muted);font-weight:600;letter-spacing:.02em}
+.kpi .v{font-family:var(--f-display);font-size:24px;font-weight:700;letter-spacing:-.01em;line-height:1.15}
+.kpi .d{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.kpi .d.bad{color:var(--bad)} .kpi .d.good{color:var(--good)}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 14px 10px;min-width:0;display:flex;flex-direction:column;gap:6px}
+.card h3{margin:0;font-size:14px;font-weight:700;letter-spacing:-.005em}
+.card .sub{font-size:12px;color:var(--muted);margin-top:-3px}
+.chart{width:100%;height:280px}
+.chart.tall{height:360px} .chart.short{height:200px} .chart.xs{height:150px}
+.s3{grid-column:span 3}.s4{grid-column:span 4}.s5{grid-column:span 5}.s6{grid-column:span 6}.s7{grid-column:span 7}.s8{grid-column:span 8}.s12{grid-column:span 12}
+@media (max-width:1180px){.s3{grid-column:span 6}.s4,.s5{grid-column:span 6}.s7,.s8{grid-column:span 12}}
+@media (max-width:760px){.s3,.s4,.s5,.s6,.s7,.s8{grid-column:span 12}}
+.l3{margin-top:12px}
+.section-label{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:22px 0 8px}
+/* tables */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;text-align:left;border-bottom:1px solid var(--grid);white-space:nowrap}
+th{font-size:11.5px;color:var(--muted);font-weight:600;background:var(--surface2);position:sticky;top:0;cursor:pointer;user-select:none}
+th.ns{cursor:default}
+th[aria-sort="descending"]::after{content:" ↓"} th[aria-sort="ascending"]::after{content:" ↑"}
+td.num,th.num{text-align:right}
+tbody tr:hover td{background:var(--surface2)}
+tbody tr.click{cursor:pointer}
+tr.dim td{color:var(--muted)}
+.pill{display:inline-block;border-radius:999px;padding:1px 8px;font-size:11.5px;font-weight:600;border:1px solid transparent}
+.pill.left{background:color-mix(in srgb,var(--left) 16%,transparent);color:var(--left)}
+.pill.stay{background:color-mix(in srgb,var(--stay) 18%,transparent);color:var(--fg2)}
+.pill.High{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad);border-color:color-mix(in srgb,var(--bad) 35%,transparent)}
+.pill.Medium{background:color-mix(in srgb,#d99a00 16%,transparent);color:color-mix(in srgb,#a87400 70%,var(--fg))}
+.pill.Low{background:var(--surface2);color:var(--muted)}
+.pill.small{background:var(--surface2);color:var(--muted);border:1px dashed var(--axis);font-weight:500}
+.cellbar{display:inline-block;height:8px;border-radius:2px;background:var(--left);vertical-align:middle;margin-right:6px}
+.more{display:flex;justify-content:center;padding:10px}
+/* misc blocks */
+.note{font-size:12.5px;color:var(--fg2);background:var(--surface2);border-radius:9px;padding:10px 12px;line-height:1.5}
+.note.warn{border-left:3px solid var(--bad)}
+.callout{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.callout .k{background:var(--surface2);border-radius:9px;padding:10px 12px}
+.callout .k .v{font-family:var(--f-display);font-size:22px;font-weight:700}
+.callout .k .l{font-size:12px;color:var(--muted)}
+.drivers{display:flex;flex-direction:column;gap:7px;margin-top:4px}
+.drv{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:8px;align-items:center;cursor:pointer;border-radius:7px;padding:5px 6px}
+.drv:hover{background:var(--surface2)}
+.drv .t{font-size:13px;font-weight:600}
+.drv .m{font-size:11.5px;color:var(--muted)}
+.drv .bar{height:6px;border-radius:3px;background:var(--grid);margin-top:4px;overflow:hidden}
+.drv .bar i{display:block;height:100%;background:var(--div-pos);border-radius:3px}
+.drv .x{font-family:var(--f-display);font-weight:700;font-size:18px;text-align:right}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.tile{all:unset;box-sizing:border-box;cursor:pointer;background:var(--surface2);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:3px;border:1px solid transparent}
+.tile:hover{border-color:var(--axis)}
+.tile.on{border-color:var(--accent);background:var(--accent-soft)}
+.tile:focus-visible{outline:2px solid var(--accent)}
+.tile .l{font-size:12px;color:var(--muted);font-weight:600}
+.tile .v{font-family:var(--f-display);font-size:26px;font-weight:700}
+.tile .d{font-size:12px;color:var(--fg2)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--fg2);align-items:center}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.ramp{display:inline-block;width:90px;height:8px;border-radius:2px;vertical-align:middle;margin-inline:6px}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;font-size:13px}
+.ctl input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--accent)}
+.ctl output{font-weight:700;font-variant-numeric:tabular-nums}
+.ctls{display:flex;flex-direction:column;gap:16px}
+.numin{width:80px;border:1px solid var(--line);border-radius:6px;padding:4px 6px;background:var(--surface)}
+.cm{display:grid;grid-template-columns:auto 1fr 1fr;gap:4px;font-size:12.5px;max-width:340px}
+.cm div{padding:10px;border-radius:6px;text-align:center;font-variant-numeric:tabular-nums}
+.cm .h{color:var(--muted);font-size:11.5px;padding:4px}
+.cm .tp{background:color-mix(in srgb,var(--left) 22%,transparent)} .cm .tn{background:color-mix(in srgb,var(--stay) 22%,transparent)}
+.cm .e{background:var(--surface2)}
+.cm b{display:block;font-family:var(--f-display);font-size:20px}
+dl.dict{display:grid;grid-template-columns:minmax(140px,220px) minmax(0,1fr);gap:0;margin:0;font-size:13px}
+dl.dict dt{font-weight:700;padding:8px 10px;border-bottom:1px solid var(--grid)}
+dl.dict dd{margin:0;padding:8px 10px;border-bottom:1px solid var(--grid);color:var(--fg2)}
+dl.dict code{font-size:12px;background:var(--surface2);padding:1px 5px;border-radius:4px}
+@media (max-width:560px){dl.dict{grid-template-columns:1fr} dl.dict dt{border-bottom:0;padding-bottom:0}}
+/* overlays */
+#ctx{position:fixed;z-index:60;background:var(--surface);border:1px solid var(--line);border-radius:9px;box-shadow:var(--shadow);padding:5px;min-width:230px;font-size:13px}
+#ctx .h{padding:5px 9px;color:var(--muted);font-size:11.5px}
+#ctx button{all:unset;display:block;width:100%;box-sizing:border-box;padding:6px 9px;border-radius:5px;cursor:pointer}
+#ctx button:hover,#ctx button:focus-visible{background:var(--surface2)}
+.modal-bg{position:fixed;inset:0;z-index:70;background:rgba(10,14,20,.45);display:grid;place-items:center;padding:16px}
+.modal{background:var(--surface);border-radius:14px;max-width:640px;width:100%;max-height:88vh;overflow:auto;padding:20px 22px;box-shadow:0 20px 50px rgba(0,0,0,.25);display:flex;flex-direction:column;gap:12px}
+.modal h2{font-family:var(--f-display);margin:0;font-size:22px}
+.modal h4{margin:6px 0 2px;font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.modal ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--fg);color:var(--surface);padding:8px 14px;border-radius:8px;font-size:13px;z-index:80}
+.hint{font-size:11.5px;color:var(--muted)}
+/* phone */
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}
+  .rail{position:static;height:auto;flex-direction:column;padding:12px 16px;gap:10px;border-right:0;border-bottom:1px solid var(--line)}
+  .nav{flex-direction:row;overflow-x:auto;gap:4px;padding-bottom:4px}
+  .nav button{grid-template-columns:auto;white-space:nowrap}
+  .nav button small,.nav button span.n{display:none}
+  .rail .foot{flex-direction:row;flex-wrap:wrap;margin-top:0}
+  main{padding-inline:16px}
+  .fbar{position:static;backdrop-filter:none}
+  .rail .foot span{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="app">
+  <aside class="rail" aria-label="Pages">
+    <div class="brand">Attrition Atlas<small>IBM HR sample · 1,470 employees · one snapshot</small></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="foot">
+      <button class="btn" id="themeBtn" type="button">Theme: system</button>
+      <span>Click a chart mark to filter. Ctrl/⌘-click adds to it. Right-click to drill to another page.</span>
+    </div>
+  </aside>
+  <main>
+    <div class="fbar" role="region" aria-label="Global filters">
+      <div class="frow" id="filters"></div>
+      <div class="crumbs" id="crumbs"></div>
+    </div>
+    <div id="page"></div>
+  </main>
+</div>
+<div id="ctx" hidden role="menu"></div>
+<div id="modal" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.0/echarts.min.js"></script>
+<script>
+const D = /*__DATA__*/null;
+/* ============================================================ data */
+const ALL = D.rows.map(r => Object.fromEntries(D.cols.map((c, i) => [c, r[i]])));
+const SAT = {1:'Low',2:'Medium',3:'High',4:'Very High'};
+const EDU = {1:'Below College',2:'College',3:'Bachelor',4:'Master',5:'Doctor'};
+const WLB = {1:'Bad',2:'Good',3:'Better',4:'Best'};
+const PERF = {3:'Excellent',4:'Outstanding'};
+const TRAVEL = {'Non-Travel':'No travel','Travel_Rarely':'Travels rarely','Travel_Frequently':'Travels frequently'};
+const yn = v => (+v ? 'Yes' : 'No');
+ALL.forEach(r => {
+  r.Status = r.AttritionFlag ? 'Left' : 'Stayed';
+  r.CompaBand = r.CompaRatio < 0.85 ? '<0.85' : r.CompaRatio <= 1.15 ? '0.85–1.15' : '>1.15';
+  r.LogIncome = Math.log(r.MonthlyIncome);
+});
+const DIM = {
+  Department:{l:'Department'}, JobRole:{l:'Job role'},
+  JobLevel:{l:'Job level', o:[1,2,3,4,5], f:v=>'Level '+v},
+  Gender:{l:'Gender', o:['Female','Male']},
+  AgeBand:{l:'Age band', o:['18–25','26–35','36–45','46–55','56+']},
+  MaritalStatus:{l:'Marital status', o:['Single','Married','Divorced']},
+  OverTime:{l:'Overtime', o:['Yes','No']},
+  BusinessTravel:{l:'Business travel', o:['Non-Travel','Travel_Rarely','Travel_Frequently'], f:v=>TRAVEL[v]},
+  EducationField:{l:'Education field'},
+  RiskBand:{l:'Risk band', o:['High','Medium','Low']},
+  Education:{l:'Education', o:[1,2,3,4,5], f:v=>EDU[v]},
+  TenureBand:{l:'Tenure', o:['<1','1–2','3–5','6–10','10+'], f:v=>v+' yrs'},
+  IncomeBand:{l:'Income quartile', o:['Q1 (lowest)','Q2','Q3','Q4 (highest)']},
+  DistanceBand:{l:'Commute', o:['≤5','6–15','16+'], f:v=>v+' km'},
+  StockOptionLevel:{l:'Stock option level', o:[0,1,2,3], f:v=>'Level '+v},
+  WorkLifeBalance:{l:'Work-life balance', o:[1,2,3,4], f:v=>WLB[v]},
+  EnvironmentSatisfaction:{l:'Environment satisfaction', o:[1,2,3,4], f:v=>SAT[v]},
+  JobSatisfaction:{l:'Job satisfaction', o:[1,2,3,4], f:v=>SAT[v]},
+  RelationshipSatisfaction:{l:'Relationship satisfaction', o:[1,2,3,4], f:v=>SAT[v]},
+  JobInvolvement:{l:'Job involvement', o:[1,2,3,4], f:v=>SAT[v]},
+  PerformanceRating:{l:'Performance rating', o:[3,4], f:v=>PERF[v]},
+  JobHopperFlag:{l:'Job hopper (5+ prior employers)', o:[1,0], f:yn},
+  PromotionStagnation:{l:'No promotion in 5+ yrs', o:[1,0], f:yn},
+  ManagerChangeRecent:{l:'New manager (≤1 yr)', o:[1,0], f:yn},
+  CompaBand:{l:'Compa-ratio', o:['<0.85','0.85–1.15','>1.15']},
+  YearsSinceLastPromotion:{l:'Years since promotion', f:v=>v+' yrs'},
+  YearsWithCurrManager:{l:'Years with manager', f:v=>v+' yrs'},
+  TrainingTimesLastYear:{l:'Trainings last year', f:v=>v+'×'},
+  PercentSalaryHike:{l:'Salary hike', f:v=>v+'%'},
+  YearsAtCompany:{l:'Years at company', f:v=>v+' yrs'},
+  Status:{l:'Status', o:['Stayed','Left']},
+};
+const lab = (dim, v) => (DIM[dim] && DIM[dim].f ? DIM[dim].f(v) : String(v));
+const PANEL = ['Department','JobRole','JobLevel','Gender','AgeBand','MaritalStatus','OverTime','BusinessTravel','EducationField','RiskBand'];
+const MIN_N = 20;
+
+/* ============================================================ measures (defined once) */
+function M(rs){
+  const n = rs.length; let l=0, inc=0, ten=0, eng=0, ot=0, yslp=0;
+  for (const r of rs){ l+=r.AttritionFlag; inc+=r.MonthlyIncome; ten+=r.YearsAtCompany; eng+=r.EngagementIndex; ot+=(r.OverTime==='Yes'); yslp+=r.YearsSinceLastPromotion; }
+  const rate = n ? l/n : 0;
+  return { n, l, rate, ret: n ? 1-rate : 0, inc: n?inc/n:0, ten: n?ten/n:0, eng: n?eng/n:0, ot: n?ot/n:0, yslp: n?yslp/n:0,
+           lift: rate / BASE_RATE, share: l / BASE_L, small: n < MIN_N };
+}
+const BASE_L = ALL.reduce((a,r)=>a+r.AttritionFlag,0), BASE_RATE = BASE_L/ALL.length;
+const BASE = M(ALL);
+const shareOf = (rs, fn) => rs.length ? rs.filter(fn).length/rs.length : 0;
+const avgOf = (rs, k) => rs.length ? rs.reduce((a,r)=>a+r[k],0)/rs.length : 0;
+
+/* ============================================================ state */
+const S = { f:{}, attr:'all', page:'overview', theme:'system', watchN:25,
+  wi:{x:0.85, y:10}, sim:{ot:0, pay:0, promo:0, travel:0, cost:50} };
+try { const s = JSON.parse(localStorage.getItem('atlas-state')||'null'); if (s) Object.assign(S, s); } catch(e){}
+const save = () => { try { localStorage.setItem('atlas-state', JSON.stringify(S)); } catch(e){} };
+function pass(r, except){
+  if (S.attr==='left' && !r.AttritionFlag) return false;
+  if (S.attr==='stayed' && r.AttritionFlag) return false;
+  for (const d in S.f){ if (d===except) continue; const v=S.f[d]; if (v && v.length && !v.includes(String(r[d]))) return false; }
+  return true;
+}
+let CUR = ALL;
+const rowsX = dim => ALL.filter(r => pass(r, dim));
+const active = () => Object.keys(S.f).filter(d => S.f[d] && S.f[d].length);
+const hasFilters = () => active().length > 0 || S.attr!=='all';
+
+function group(rs, dim, order){
+  const g = new Map();
+  for (const r of rs){ const k = r[dim]; if (!g.has(k)) g.set(k, []); g.get(k).push(r); }
+  let keys = order || (DIM[dim] && DIM[dim].o) || [...g.keys()].sort((a,b)=> (typeof a==='number' ? a-b : String(a).localeCompare(String(b))));
+  keys = keys.filter(k => g.has(k));
+  return keys.map(k => ({ key:String(k), raw:k, label:lab(dim,k), rows:g.get(k), ...M(g.get(k)) }));
+}
+
+/* ============================================================ formatting */
+const pct = (x, d=1) => (x*100).toFixed(d)+'%';
+const num = x => Math.round(x).toLocaleString('en-US');
+const money = x => '$'+Math.round(x).toLocaleString('en-US');
+const moneyK = x => Math.abs(x)>=1e6 ? '$'+(x/1e6).toFixed(2)+'M' : '$'+(x/1e3).toFixed(0)+'K';
+const pp = (a, b) => { const d=(a-b)*100; return (d>=0?'+':'−')+Math.abs(d).toFixed(1)+' pp'; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+/* colour scales */
+function hex2rgb(h){ h=h.replace('#',''); return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16)); }
+function mix(a,b,t){ const A=hex2rgb(a),B=hex2rgb(b); return 'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')+')'; }
+function ramp(stops, t){ t=Math.max(0,Math.min(1,t)); const s=(stops.length-1)*t, i=Math.min(stops.length-2,Math.floor(s)); return mix(stops[i],stops[i+1],s-i); }
+const seq = rate => ramp([css('--seq0'),css('--seq1'),css('--seq2'),css('--seq3')], rate/0.45);
+function div(lift){ const t=Math.max(-1,Math.min(1,Math.log2(Math.max(lift,1e-3))/1.6)); return t<0 ? mix(css('--div-mid'),css('--div-neg'),-t) : mix(css('--div-mid'),css('--div-pos'),t); }
+function ink(bg){ const m=bg.match(/\d+/g).map(Number); const L=(0.299*m[0]+0.587*m[1]+0.114*m[2])/255; return L>0.58 ? '#15202c' : '#ffffff'; }
+
+/* ============================================================ filters UI */
+function renderFilters(){
+  const el = document.getElementById('filters');
+  const opts = d => group(rowsX(d), d);
+  el.innerHTML = PANEL.map(d => {
+    const sel = S.f[d]||[]; const g = opts(d);
+    const all = (DIM[d].o || [...new Set(ALL.map(r=>r[d]))].sort()).map(String);
+    const counts = Object.fromEntries(g.map(x=>[x.key,x.n]));
+    return `<details class="fd ${sel.length?'on':''}" data-d="${d}"><summary>${DIM[d].l}${sel.length?': '+(sel.length===1?esc(lab(d,sel[0])):sel.length+' selected'):''}</summary>
+      <div class="menu">${all.map(k=>`<label><input type="checkbox" value="${esc(k)}" ${sel.includes(k)?'checked':''}> ${esc(lab(d, isNaN(k)||d==='RiskBand'?k:+k))}<em>${counts[k]||0}</em></label>`).join('')}</div></details>`;
+  }).join('') + `
+    <div class="seg" role="group" aria-label="Attrition status">${['all','stayed','left'].map(a=>`<button type="button" data-attr="${a}" aria-pressed="${S.attr===a}">${{all:'All',stayed:'Stayed',left:'Left'}[a]}</button>`).join('')}</div>
+    <span class="spacer"></span>
+    <button class="btn" id="explainBtn" type="button">Explain this segment</button>
+    <button class="btn" id="resetBtn" type="button" ${hasFilters()?'':'disabled'}>Reset all</button>`;
+  el.querySelectorAll('details.fd').forEach(det => {
+    det.addEventListener('toggle', () => { if (det.open) el.querySelectorAll('details.fd').forEach(o => { if (o!==det) o.open=false; }); });
+    det.querySelectorAll('input').forEach(cb => cb.addEventListener('change', () => {
+      const d = det.dataset.d; const v = [...det.querySelectorAll('input:checked')].map(i=>i.value);
+      if (v.length) S.f[d]=v; else delete S.f[d];
+      update({keepOpen:d});
+    }));
+  });
+  el.querySelectorAll('[data-attr]').forEach(b => b.onclick = () => { S.attr=b.dataset.attr; update(); });
+  document.getElementById('resetBtn').onclick = () => { S.f={}; S.attr='all'; update(); toast('All filters cleared'); };
+  document.getElementById('explainBtn').onclick = explain;
+
+  const cr = document.getElementById('crumbs');
+  const parts = active().map(d => `<span class="chip"><b>${DIM[d]?DIM[d].l:d}</b> ${S.f[d].map(v=>esc(lab(d, isNaN(v)||['RiskBand','AgeBand'].includes(d)?v:+v))).join(', ')}<button type="button" aria-label="Remove ${DIM[d]?DIM[d].l:d} filter" data-rm="${d}">×</button></span>`);
+  if (S.attr!=='all') parts.push(`<span class="chip"><b>Status</b> ${S.attr==='left'?'Left':'Stayed'}<button type="button" aria-label="Remove status filter" data-rm="__attr">×</button></span>`);
+  cr.innerHTML = `<span>All employees</span>` + (parts.length ? ' › ' + parts.join(' › ') : '') +
+    `<span class="spacer"></span><span><b style="color:var(--fg)">${num(CUR.length)}</b> of 1,470 in view · ${num(M(CUR).l)} leavers</span>`;
+  cr.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { if (b.dataset.rm==='__attr') S.attr='all'; else delete S.f[b.dataset.rm]; update(); });
+}
+document.addEventListener('click', e => { if (!e.target.closest('details.fd')) document.querySelectorAll('details.fd[open]').forEach(d=>d.open=false); if (!e.target.closest('#ctx')) hideCtx(); });
+
+function setFilter(f, additive){
+  const ks = Object.keys(f);
+  if (ks.length===1 && !additive){
+    const d=ks[0], v=String(f[d]); const cur=S.f[d]||[];
+    if (cur.length===1 && cur[0]===v) delete S.f[d]; else S.f[d]=[v];
+  } else if (additive){
+    ks.forEach(d => { const v=String(f[d]); const cur=new Set(S.f[d]||[]); cur.has(v)?cur.delete(v):cur.add(v); if (cur.size) S.f[d]=[...cur]; else delete S.f[d]; });
+  } else ks.forEach(d => S.f[d]=[String(f[d])]);
+}
+function describeF(f){ return Object.keys(f).map(d=>`${DIM[d]?DIM[d].l:d} = ${lab(d,f[d])}`).join(', '); }
+
+/* drill context menu */
+function showCtx(x, y, f){
+  const m = document.getElementById('ctx');
+  m.innerHTML = `<div class="h">${esc(describeF(f))}</div><button type="button" data-p="__f">Filter this page</button>` +
+    PAGES.filter(p=>p.id!==S.page && p.id!=='data').map(p=>`<button type="button" data-p="${p.id}">Drill to ${p.num}. ${p.t}</button>`).join('');
+  m.hidden=false;
+  const w = m.offsetWidth, h = m.offsetHeight;
+  m.style.left = Math.min(x, innerWidth-w-8)+'px'; m.style.top = Math.min(y, innerHeight-h-8)+'px';
+  m.querySelectorAll('button').forEach(b => b.onclick = () => { Object.keys(f).forEach(d=>S.f[d]=[String(f[d])]); hideCtx(); if (b.dataset.p!=='__f') go(b.dataset.p); else update(); });
+  m.querySelector('button').focus();
+}
+function hideCtx(){ document.getElementById('ctx').hidden=true; }
+document.addEventListener('keydown', e => { if (e.key==='Escape'){ hideCtx(); closeModal(); } });
+
+function toast(t){ const d=document.createElement('div'); d.className='toast'; d.textContent=t; document.body.appendChild(d); setTimeout(()=>d.remove(),1800); }
+
+/* ============================================================ charts */
+let CHARTS = [];
+const FONT = 'Public Sans, system-ui, sans-serif';
+function base(){
+  return { animationDuration:250, textStyle:{fontFamily:FONT, color:css('--fg2')},
+    tooltip:{ trigger:'item', confine:true, backgroundColor:css('--surface'), borderColor:css('--line'), padding:[8,10],
+      textStyle:{color:css('--fg'), fontSize:12, fontFamily:FONT}, extraCssText:'box-shadow:0 6px 18px rgba(0,0,0,.14);border-radius:8px;' },
+    grid:{left:6, right:18, top:18, bottom:6, containLabel:true} };
+}
+function axis(o={}){ return Object.assign({ axisLine:{lineStyle:{color:css('--axis')}}, axisTick:{show:false},
+  axisLabel:{color:css('--muted'), fontSize:11}, splitLine:{lineStyle:{color:css('--grid')}}, nameTextStyle:{color:css('--muted'), fontSize:11} }, o); }
+function tip(title, s, extra=''){
+  return `<div style="font-weight:700;margin-bottom:3px">${esc(title)}</div>
+  <div style="display:grid;grid-template-columns:auto auto;gap:1px 14px;font-variant-numeric:tabular-nums">
+  <span>Headcount</span><b style="text-align:right">${num(s.n)}</b><span>Leavers</span><b style="text-align:right">${num(s.l)}</b>
+  <span>Attrition rate</span><b style="text-align:right">${pct(s.rate)}</b><span>Lift vs company</span><b style="text-align:right">${s.lift.toFixed(2)}×</b></div>
+  ${extra}${s.small?`<div style="margin-top:4px;color:${css('--bad')}">⚠ Small group (n < ${MIN_N}): rate is unreliable</div>`:''}`;
+}
+const baseline = (horiz, outside) => ({ silent:true, symbol:'none', lineStyle:{type:'dashed', color:css('--fg2'), width:1},
+  label:{ formatter: (horiz||outside) ? 'Co. '+pct(BASE_RATE) : 'Company '+pct(BASE_RATE), color:css('--fg2'), fontSize:10.5, position: outside ? 'end' : horiz?'start':'insideStartTop' },
+  data:[ horiz ? {xAxis:+(BASE_RATE*100).toFixed(2)} : {yAxis:+(BASE_RATE*100).toFixed(2)} ] });
+const smallDecal = () => ({ symbol:'rect', symbolSize:1, color:css('--surface'), dashArrayX:[1,0], dashArrayY:[2,4], rotation:Math.PI/4 });
+function barItem(x, dim, sel, color, horiz){
+  const dimmed = sel.length && !sel.includes(x.key);
+  return { value:+(x.rate*100).toFixed(1), f:{[dim]:x.raw}, st:x, name:x.label,
+    itemStyle:{ color: x.small ? css('--smalln') : (color||css('--left')), opacity: dimmed?0.28:1,
+      borderRadius: horiz?[0,4,4,0]:[4,4,0,0], decal: x.small ? smallDecal() : null } };
+}
+function mount(id, opt, extra={}){
+  const el = document.getElementById(id); if (!el) return null;
+  const c = echarts.init(el, null, {renderer:'canvas'});
+  c.setOption(opt);
+  c.on('click', p => {
+    if (extra.onClick) return extra.onClick(p);
+    const f = p.data && p.data.f; if (!f) return;
+    const e = p.event && p.event.event; setFilter(f, e && (e.metaKey||e.ctrlKey)); update();
+  });
+  c.on('contextmenu', p => { const f=p.data && p.data.f; if (!f) return; const e=p.event.event; e.preventDefault(); showCtx(e.clientX, e.clientY, f); });
+  el.addEventListener('contextmenu', e => e.preventDefault());
+  el.setAttribute('role','img'); if (extra.aria) el.setAttribute('aria-label', extra.aria);
+  const ro = new ResizeObserver(() => c.resize()); ro.observe(el);
+  CHARTS.push({c, ro});
+  return c;
+}
+function disposeCharts(){ CHARTS.forEach(({c,ro})=>{ ro.disconnect(); c.dispose(); }); CHARTS=[]; }
+
+/* reusable: attrition-rate bar for one dimension (cross-filter aware) */
+function rateBar(id, dim, o={}){
+  let g = group(rowsX(dim), dim, o.order);
+  if (o.sort) g.sort((a,b)=>b.rate-a.rate);
+  const sel = S.f[dim]||[], horiz=!!o.horiz;
+  const cat = { type:'category', data:g.map(x=>x.label), inverse:horiz, axisLabel:{color:css('--fg2'), fontSize:11, interval:0, width: horiz?150:90, overflow: horiz?'truncate':'break', lineHeight:13} };
+  const val = { type:'value', axisLabel:{formatter:'{value}%'}, max: v => Math.max(Math.ceil(v.max/5)*5, 20) };
+  const opt = Object.assign(base(), {
+    xAxis: axis(horiz?val:cat), yAxis: axis(horiz?cat:val),
+    tooltip: Object.assign(base().tooltip, { formatter: p => tip(p.data.st.label, p.data.st) }),
+    series:[{ type:'bar', barMaxWidth: horiz?18:44, data:g.map(x=>barItem(x, dim, sel, o.color, horiz)),
+      label:{ show:true, position: horiz?'right':'top', formatter:p=>p.value+'%'+(p.data.st.small?' ·n<20':''), color:css('--fg2'), fontSize:10.5 },
+      markLine: baseline(horiz, !horiz) }] });
+  if (horiz){ opt.grid.right = 54; opt.grid.top = 24; } else opt.grid.right = 74;
+  return mount(id, opt, {aria:`Attrition rate by ${DIM[dim].l}`});
+}
+
+/* reusable: heatmap of rate over two dims */
+function heat(id, dx, dy, o={}){
+  const rs = ALL.filter(r=>pass(r,dx) && pass(r,dy));
+  const gx = group(rs, dx, o.ox), gy = group(rs, dy, o.oy);
+  const data = [];
+  gy.forEach((y, j) => gx.forEach((x, i) => {
+    const cell = rs.filter(r=>String(r[dx])===x.key && String(r[dy])===y.key);
+    if (!cell.length) return;
+    const s = M(cell); const bg = s.small ? css('--surface2') : seq(s.rate);
+    data.push({ value:[i,j,+(s.rate*100).toFixed(1)], st:s, xl:x.label, yl:y.label, f:{[dx]:x.raw,[dy]:y.raw},
+      itemStyle:{color:bg, borderColor:css('--surface'), borderWidth:2, borderRadius:4},
+      label:{ color: s.small ? css('--muted') : ink(bg) } });
+  }));
+  const opt = Object.assign(base(), {
+    grid:{left:6,right:6,top:6,bottom:6,containLabel:true},
+    xAxis: axis({type:'category', data:gx.map(x=>x.label), splitArea:{show:false}, axisLabel:{color:css('--fg2'), fontSize:11, interval:0}}),
+    yAxis: axis({type:'category', data:gy.map(x=>x.label), inverse:true, axisLabel:{color:css('--fg2'), fontSize:11}}),
+    tooltip: Object.assign(base().tooltip, { formatter:p=>tip(`${p.data.yl} · ${p.data.xl}`, p.data.st) }),
+    series:[{ type:'heatmap', data, label:{ show:true, fontSize:11.5, formatter:p=> p.data.st.small ? `n=${p.data.st.n}` : p.value[2]+'%' },
+      emphasis:{ itemStyle:{ borderColor:css('--fg'), borderWidth:2 } } }] });
+  return mount(id, opt, Object.assign({aria:`Attrition rate by ${DIM[dx].l} and ${DIM[dy].l}`}, o.extra||{}));
+}
+const seqLegend = () => `<div class="legend"><span>Attrition rate</span><span>0%<i class="ramp" style="background:linear-gradient(90deg,${css('--seq0')},${css('--seq1')},${css('--seq2')},${css('--seq3')})"></i>45%+</span><span><i style="background:${css('--surface2')};border:1px dashed var(--axis)"></i>n &lt; 20, rate hidden</span></div>`;
+const slLegend = () => `<div class="legend"><span><i style="background:var(--left)"></i>Left</span><span><i style="background:var(--stay)"></i>Stayed</span></div>`;
+
+/* ============================================================ model (logistic, in-browser for what-ifs) */
+const MD = D.model;
+const FEATS = Object.keys(MD.coef);
+function zrow(r, mod={}){
+  const v = Object.assign({}, r, mod); const z = {};
+  MD.num.forEach(c => { z[c] = (v[c] - MD.stats[c][0]) / MD.stats[c][1]; });
+  for (const c in MD.cat) MD.cat[c].forEach(lv => { z[c+'='+lv] = v[c]===lv ? 1 : 0; });
+  return z;
+}
+const eta = z => FEATS.reduce((a,f)=>a+MD.coef[f]*z[f], MD.intercept);
+const sig = x => 1/(1+Math.exp(-x));
+ALL.forEach(r => { r._z = zrow(r); r._eta = eta(r._z); r._p = sig(r._eta); });
+const ZMEAN = Object.fromEntries(FEATS.map(f => [f, ALL.reduce((a,r)=>a+r._z[f],0)/ALL.length]));
+const FN = { LogIncome:['Higher pay','Lower pay'], CompaRatio:['Paid above role median','Paid below role median'], JobLevel:['Senior level','Junior level'],
+  DistanceFromHome:['Long commute','Short commute'], NumCompaniesWorked:['Many prior employers','Few prior employers'], TotalWorkingYears:['Long career','Early career'],
+  YearsAtCompany:['Long tenure','Short tenure'], YearsInCurrentRole:['Long time in role','New in role'], YearsSinceLastPromotion:['Long since promotion','Recently promoted'],
+  YearsWithCurrManager:['Long with manager','New manager'], TrainingTimesLastYear:['Frequent training','Little training'], PercentSalaryHike:['Large raise','Small raise'],
+  EnvironmentSatisfaction:['High environment satisfaction','Low environment satisfaction'], JobSatisfaction:['High job satisfaction','Low job satisfaction'],
+  RelationshipSatisfaction:['High relationship satisfaction','Low relationship satisfaction'], JobInvolvement:['High involvement','Low involvement'],
+  WorkLifeBalance:['Good work-life balance','Poor work-life balance'], Education:['Higher education','Lower education'], StockOptionLevel:['More stock options','No / low stock options'] };
+function fname(f, dir){ if (f.includes('=')){ const [b,v]=f.split('='); if (b==='OverTime') return 'Works overtime'; if (b==='BusinessTravel') return TRAVEL[v]; return `${DIM[b]?DIM[b].l:b}: ${v}`; } return FN[f] ? FN[f][dir>0?0:1] : f; }
+const LEVER = {OverTime:'Overtime', BusinessTravel:'Travel', LogIncome:'Pay', CompaRatio:'Pay', StockOptionLevel:'Pay', PercentSalaryHike:'Pay',
+  YearsSinceLastPromotion:'Promotion', JobLevel:'Promotion', YearsInCurrentRole:'Promotion', YearsWithCurrManager:'Manager', RelationshipSatisfaction:'Manager',
+  EnvironmentSatisfaction:'Manager', JobSatisfaction:'Manager', JobInvolvement:'Manager'};
+const CONTEXT = ['Department','JobRole','EducationField'];
+function rowDrivers(r){
+  return FEATS.map(f => ({f, c: MD.coef[f]*(r._z[f]-ZMEAN[f]), dir: r._z[f]-ZMEAN[f]}))
+    .filter(d => d.c>0 && !CONTEXT.includes(d.f.split('=')[0]) && !(d.f.includes('=') && r._z[d.f]===0))
+    .sort((a,b)=>b.c-a.c).slice(0,3);
+}
+function lever(ds){ for (const d of ds){ const b=d.f.split('=')[0]; if (LEVER[b]) return LEVER[b]; } return 'Stay interview'; }
+
+/* scenario engine: expected leavers after levers, each applied with probability r to eligible people (all 2^k combos enumerated) */
+function scenario(rs, lv){
+  const sd = c => MD.stats[c][1], k = f => MD.coef[f]||0;
+  let base=0, after=0, saved=0, payCost=0;
+  const per = {};
+  for (const r of rs){
+    const opts = [];
+    if (lv.ot && r.OverTime==='Yes') opts.push({p:lv.ot, d:-k('OverTime=Yes'), name:'ot'});
+    if (lv.pay && lv.payElig(r)){ const y=lv.pay; opts.push({p:1, d:k('LogIncome')*Math.log(1+y)/sd('LogIncome') + k('CompaRatio')*r.CompaRatio*y/sd('CompaRatio'), name:'pay'}); payCost += r.MonthlyIncome*12*y; }
+    if (lv.promo && r.YearsSinceLastPromotion>=5) opts.push({p:lv.promo, d:k('YearsSinceLastPromotion')*(0-r.YearsSinceLastPromotion)/sd('YearsSinceLastPromotion'), name:'promo'});
+    if (lv.travel && r.BusinessTravel==='Travel_Frequently') opts.push({p:lv.travel, d:k('BusinessTravel=Travel_Rarely')-k('BusinessTravel=Travel_Frequently'), name:'travel'});
+    const p0 = r._p; let pe = 0;
+    for (let m=0; m<(1<<opts.length); m++){
+      let w=1, e=r._eta;
+      opts.forEach((o,i)=>{ if (m>>i&1){ w*=o.p; e+=o.d; } else w*=(1-o.p); });
+      pe += w*sig(e);
+    }
+    base+=p0; after+=pe; saved += (p0-pe)*r.MonthlyIncome*12*(lv.cost||0.5);
+  }
+  return { avoided: base-after, saved, payCost };
+}
+
+/* ============================================================ shared page pieces */
+function kpi(label, value, delta, cls=''){ return `<div class="kpi"><span class="l">${label}</span><span class="v">${value}</span><span class="d ${cls}">${delta}</span></div>`; }
+function kRate(m){ const d=m.rate-BASE_RATE; return kpi('Attrition rate', pct(m.rate), hasFilters()? pp(m.rate,BASE_RATE)+' vs company 16.1%' : 'Company baseline', Math.abs(d)<0.005||!hasFilters()?'':d>0?'bad':'good'); }
+function kRel(label, v, b, fmt, goodUp=true){ const r=b? v/b-1 : 0; const cls = !hasFilters()||Math.abs(r)<0.02 ? '' : ((r>0)===goodUp?'good':'bad'); return kpi(label, fmt(v), hasFilters()? `${r>=0?'+':'−'}${Math.abs(r*100).toFixed(0)}% vs company ${fmt(b)}` : 'Company baseline', cls); }
+function kHead(m){ return kpi('Headcount', num(m.n), hasFilters()? `${pct(m.n/BASE.n,0)} of 1,470` : 'All employees'); }
+function kLeav(m){ return kpi('Leavers', num(m.l), hasFilters()? `${pct(m.share,0)} of all 237 leavers` : '237 = reconciled'); }
+function head(p, sowhat){
+  return `<div class="ph"><div class="eyebrow"><span>${p.num ? 'Page '+p.num+' · ' : ''}${p.aud}</span>${p.id!=='overview'?'<a href="#overview" data-go="overview">← Back to Overview</a>':''}</div>
+    <h1>${p.t}</h1><p class="sowhat">${sowhat}</p></div>`;
+}
+function card(id, title, sub, cls='s6', size='', after=''){ return `<section class="card ${cls}"><h3>${title}</h3>${sub?`<div class="sub">${sub}</div>`:''}<div class="chart ${size}" id="${id}"></div>${after}</section>`; }
+function topBy(rs, dim){ return group(rs, dim).filter(x=>!x.small).sort((a,b)=>b.rate-a.rate)[0]; }
+function emptyGuard(m){ return m.n===0 ? `<div class="note warn" style="margin-top:16px">No employees match the current filters. Remove a filter in the bar above or use <b>Reset all</b>.</div>` : ''; }
+function attrNote(){ return S.attr!=='all' ? `<div class="note" style="margin-top:12px">Status filter is <b>${S.attr==='left'?'Left':'Stayed'}</b>, so attrition rates on this page read ${S.attr==='left'?'100%':'0%'} by construction. Use it to profile a group; switch back to <b>All</b> to compare rates.</div>` : ''; }
+
+/* employee grid (L3) */
+const GRID_COLS = [
+  ['EmployeeNumber','Emp #',r=>r.EmployeeNumber,'num'], ['Department','Department',r=>r.Department], ['JobRole','Role',r=>r.JobRole], ['JobLevel','Level',r=>r.JobLevel,'num'],
+  ['YearsAtCompany','Tenure (yrs)',r=>r.YearsAtCompany,'num'], ['MonthlyIncome','Monthly income',r=>money(r.MonthlyIncome),'num'], ['CompaRatio','Compa-ratio',r=>r.CompaRatio.toFixed(2),'num'],
+  ['OverTime','Overtime',r=>r.OverTime], ['BusinessTravel','Travel',r=>TRAVEL[r.BusinessTravel]], ['YearsSinceLastPromotion','Yrs since promo',r=>r.YearsSinceLastPromotion,'num'],
+  ['EngagementIndex','Engagement',r=>r.EngagementIndex.toFixed(0),'num'], ['FlightRiskScore','Risk score',r=>pct(r.FlightRiskScore,0),'num'], ['Status','Status',r=>`<span class="pill ${r.AttritionFlag?'left':'stay'}">${r.Status}</span>`]];
+const GS = { key:'FlightRiskScore', dir:-1, limit:50 };
+function grid(elId, rs){
+  const el = document.getElementById(elId); if (!el) return;
+  const sorted = [...rs].sort((a,b)=> (a[GS.key]>b[GS.key]?1:a[GS.key]<b[GS.key]?-1:0)*GS.dir);
+  el.innerHTML = `<div class="tw" style="max-height:460px"><table><thead><tr>${GRID_COLS.map(([k,l,,c])=>`<th class="${c||''}" data-k="${k}" ${GS.key===k?`aria-sort="${GS.dir<0?'descending':'ascending'}"`:''} tabindex="0">${l}</th>`).join('')}</tr></thead>
+    <tbody>${sorted.slice(0,GS.limit).map(r=>`<tr>${GRID_COLS.map(([k,,fn,c])=>`<td class="${c||''}">${fn(r)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+    <div class="more"><span class="hint">Showing ${Math.min(GS.limit,rs.length)} of ${num(rs.length)} employees · click a column to sort</span>${rs.length>GS.limit?' <button class="btn" type="button" data-more style="margin-left:10px">Show 100 more</button>':''}</div>`;
+  el.querySelectorAll('th').forEach(th => { const fn = () => { const k=th.dataset.k; if (GS.key===k) GS.dir*=-1; else { GS.key=k; GS.dir=-1; } grid(elId, rs); }; th.onclick=fn; th.onkeydown=e=>{ if(e.key==='Enter') fn(); }; });
+  const mb = el.querySelector('[data-more]'); if (mb) mb.onclick = () => { GS.limit+=100; grid(elId, rs); };
+}
+
+/* candidate single-attribute segments for driver ranking / explain */
+const CANDS = [['OverTime','Yes'],['MaritalStatus','Single'],['JobLevel',1],['AgeBand','18–25'],['BusinessTravel','Travel_Frequently'],['TenureBand','<1'],['TenureBand','1–2'],
+  ['IncomeBand','Q1 (lowest)'],['StockOptionLevel',0],['WorkLifeBalance',1],['EnvironmentSatisfaction',1],['JobSatisfaction',1],['RelationshipSatisfaction',1],['JobInvolvement',1],
+  ['ManagerChangeRecent',1],['JobHopperFlag',1],['DistanceBand','16+'],['CompaBand','<0.85'],['Department','Sales'],['Department','Human Resources'],
+  ...[...new Set(ALL.map(r=>r.JobRole))].map(v=>['JobRole',v]), ['EducationField','Technical Degree'],['EducationField','Marketing'],['EducationField','Human Resources'],['Gender','Male'],['AgeBand','26–35']];
+function rankDrivers(rs, n=5){
+  return CANDS.map(([d,v]) => { const sub = rs.filter(r=>String(r[d])===String(v)); return {d, v, ...M(sub)}; })
+    .filter(x => x.n>=MIN_N && x.n<rs.length).sort((a,b)=>b.lift-a.lift).slice(0,n);
+}
+
+/* ============================================================ pages */
+const PAGES = [
+ {id:'overview', num:1, t:'Executive overview', aud:'CHRO & leadership', r:pOverview},
+ {id:'org', num:2, t:'Organization & roles', aud:'Department heads & HRBPs', r:pOrg},
+ {id:'demo', num:3, t:'Workforce demographics', aud:'DEI & HRBPs', r:pDemo},
+ {id:'comp', num:4, t:'Compensation & rewards', aud:'Comp & Benefits', r:pComp},
+ {id:'career', num:5, t:'Career, tenure & growth', aud:'Talent & L&D', r:pCareer},
+ {id:'engage', num:6, t:'Engagement & workload', aud:'HRBPs & People Ops', r:pEngage},
+ {id:'risk', num:7, t:'Drivers & flight risk', aud:'People Analytics & HR leadership', r:pRisk},
+ {id:'plan', num:8, t:'Action plan & simulator', aud:'Leadership, cross-functional', r:pPlan},
+ {id:'data', num:'', t:'Data & definitions', aud:'Method, checks & metric dictionary', r:pData},
+];
+
+function pOverview(P){
+  const m = M(CUR), top = topBy(CUR,'JobRole'), dr = rankDrivers(CUR); const sig1 = dr.find(x=>x.d!=='JobRole');
+  const sw = m.n ? `<b>${pct(m.rate)}</b> of ${num(m.n)} employees in view left${hasFilters()?` (${pp(m.rate,BASE_RATE)} vs company)`:''}. ` +
+    (top ? `<b>${esc(top.label)}</b> is the highest-attrition role at ${pct(top.rate)} (${top.lift.toFixed(1)}× company)` : '') +
+    (sig1 ? `. Outside job role, the strongest single signal is <b>${esc(DIM[sig1.d].l+': '+lab(sig1.d,sig1.v))}</b> at ${sig1.lift.toFixed(1)}× the company rate.` : '.') : 'No employees in view.';
+  P.innerHTML = head(PG(), sw) + emptyGuard(m) + attrNote() + `
+  <div class="kpis">${kHead(m)}${kLeav(m)}${kRate(m)}${kRel('Avg tenure',m.ten,BASE.ten,v=>v.toFixed(1)+' yrs')}${kRel('Avg monthly income',m.inc,BASE.inc,money)}${kRel('Avg engagement index',m.eng,BASE.eng,v=>v.toFixed(0)+' / 100')}</div>
+  <div class="grid">
+    ${card('c1','Attrition by department','Dashed line = company 16.1%. Hatched grey = fewer than 20 people.','s4')}
+    ${card('c2','Attrition by job role','Sorted high to low','s5','tall')}
+    <section class="card s3"><h3>Top 5 risk signals</h3><div class="sub">Single attributes ranked by lift vs company (n ≥ 20). Click to filter.</div><div class="drivers" id="drv"></div></section>
+    ${card('c3','Share of leavers by department','Each department’s slice of all leavers in view','s4','short')}
+    <section class="card s8"><h3>Department × job level</h3><div class="sub">Attrition rate per cell. Click a cell to open it in Organization & roles.</div><div class="chart short" id="c4"></div>${seqLegend()}</section>
+  </div>`;
+  rateBar('c1','Department');
+  rateBar('c2','JobRole',{horiz:true, sort:true});
+  const mx = Math.max(...dr.map(x=>x.lift), 1);
+  document.getElementById('drv').innerHTML = dr.map(x=>`<div class="drv" role="button" tabindex="0" data-d="${x.d}" data-v="${esc(x.v)}">
+     <div><div class="t">${esc(DIM[x.d].l)}: ${esc(lab(x.d,x.v))}</div><div class="m">${pct(x.rate)} attrition · n=${num(x.n)}</div><div class="bar"><i style="width:${x.lift/mx*100}%"></i></div></div><div class="x">${x.lift.toFixed(1)}×</div></div>`).join('') || '<div class="hint">Not enough people in view to rank signals.</div>';
+  document.querySelectorAll('#drv .drv').forEach(e => { const f = () => { setFilter({[e.dataset.d]: e.dataset.v}); update(); }; e.onclick=f; e.onkeydown=k=>{ if(k.key==='Enter') f(); }; });
+  // donut
+  const g = group(rowsX('Department'),'Department'); const sel=S.f.Department||[]; const tot = g.reduce((a,x)=>a+x.l,0)||1;
+  const cols = [css('--c1'),css('--c2'),css('--c3')];
+  mount('c3', Object.assign(base(), {
+    tooltip:Object.assign(base().tooltip,{formatter:p=>tip(p.data.st.label,p.data.st,`<div style="margin-top:3px">Share of leavers in view: <b>${pct(p.data.st.l/tot)}</b></div>`)}),
+    legend:{orient:'vertical', right:0, top:'middle', textStyle:{color:css('--fg2'),fontSize:11.5}, icon:'roundRect', itemWidth:10, itemHeight:10},
+    series:[{type:'pie', radius:['52%','80%'], center:['32%','50%'], padAngle:1.5, itemStyle:{borderRadius:4, borderColor:css('--surface'), borderWidth:2},
+      label:{show:true, position:'inside', formatter:p=>p.percent>=6?p.percent.toFixed(0)+'%':'', color:'#fff', fontSize:11, fontWeight:600},
+      data:g.map((x,i)=>({name:x.label, value:x.l, st:x, f:{Department:x.raw}, itemStyle:{color:cols[['Research & Development','Sales','Human Resources'].indexOf(x.key)]||cols[i], opacity: sel.length&&!sel.includes(x.key)?0.3:1}}))}] }), {aria:'Leaver share by department'});
+  heat('c4','JobLevel','Department',{ extra:{ onClick:p=>{ const f=p.data&&p.data.f; if(!f) return; S.f.Department=[String(f.Department)]; S.f.JobLevel=[String(f.JobLevel)]; go('org'); toast(`Opened ${f.Department} · Level ${f.JobLevel}`); } } });
+}
+
+function pOrg(P){
+  const m = M(CUR); const roles = group(CUR,'JobRole');
+  const big = roles.filter(x=>!x.small).sort((a,b)=>b.rate-a.rate);
+  const sw = big.length ? `In this view, <b>${esc(big[0].label)}</b> loses ${pct(big[0].rate)} of staff${big.length>1?`, versus ${pct(big[big.length-1].rate)} for <b>${esc(big[big.length-1].label)}</b>`:''}. Roles with lower average pay tend to sit higher on the attrition axis.` : 'Not enough people in view for a role comparison.';
+  P.innerHTML = head(PG(), sw) + emptyGuard(m) + attrNote() + `
+  <div class="kpis">${kHead(m)}${kLeav(m)}${kRate(m)}${kRel('Avg monthly income',m.inc,BASE.inc,money)}${kRel('Overtime share',m.ot,BASE.ot,v=>pct(v,0),false)}${kRel('Avg yrs since promotion',m.yslp,BASE.yslp,v=>v.toFixed(1)+' yrs',false)}</div>
+  <div class="grid">
+    ${card('o1','Department → role → level','Size = headcount, colour = attrition rate. Click a ring segment to drill in; remove it from the breadcrumb to go back up.','s5','tall', seqLegend())}
+    ${card('o2','Pay vs attrition by role','One bubble per role. Size = headcount. Colour = department.','s7','tall', `<div class="legend"><span><i style="background:var(--c1)"></i>Research &amp; Development</span><span><i style="background:var(--c2)"></i>Sales</span><span><i style="background:var(--c3)"></i>Human Resources</span></div>`)}
+  </div>
+  <div class="section-label">Role scorecard</div><div id="o3"></div>
+  <div class="section-label">Employees in view</div><div id="o4"></div>`;
+  // sunburst
+  const nc = x => { const c = x.small?css('--surface2'):seq(x.rate); return {itemStyle:{color:c}, label:{color: x.small?css('--muted'):ink(c)}}; };
+  const tree = group(CUR,'Department').map(d => ({ name:d.label, f:{Department:d.raw}, st:d, value:d.n, ...nc(d),
+    children: group(d.rows,'JobRole').map(r => ({ name:r.label, f:{Department:d.raw, JobRole:r.raw}, st:r, value:r.n, ...nc(r),
+      children: group(r.rows,'JobLevel').map(l => ({ name:'L'+l.raw, f:{Department:d.raw, JobRole:r.raw, JobLevel:l.raw}, st:l, value:l.n, ...nc(l) })) })) }));
+  mount('o1', Object.assign(base(), {
+    tooltip:Object.assign(base().tooltip,{formatter:p=>p.data.st?tip(describeF(p.data.f).replace(/Department = |Job role = |Job level = /g,''),p.data.st):''}),
+    series:[{ type:'sunburst', data:tree, radius:['12%','96%'], nodeClick:false, sort:null,
+      itemStyle:{borderColor:css('--surface'), borderWidth:1.5, borderRadius:3},
+      label:{ fontSize:10.5, minAngle:14, overflow:'truncate', width:80 },
+      levels:[{},{label:{rotate:'tangential', fontWeight:600}},{label:{rotate:'radial'}},{label:{rotate:'radial', fontSize:9.5}}] }] }),
+    { onClick:p=>{ if(!p.data||!p.data.f) return; Object.entries(p.data.f).forEach(([d,v])=>S.f[d]=[String(v)]); update(); }, aria:'Sunburst of department, role and level' });
+  // bubble
+  const dc = {'Research & Development':css('--c1'), 'Sales':css('--c2'), 'Human Resources':css('--c3')};
+  const rr = group(rowsX('JobRole'),'JobRole'); const sel=S.f.JobRole||[];
+  const maxN = Math.max(...rr.map(x=>x.n),1);
+  mount('o2', Object.assign(base(), { grid:{left:8,right:30,top:22,bottom:8,containLabel:true},
+    xAxis: axis({type:'value', name:'Avg monthly income', nameLocation:'middle', nameGap:26, scale:true, axisLabel:{formatter:v=>'$'+(v/1000)+'K'}}),
+    yAxis: axis({type:'value', name:'Attrition rate', axisLabel:{formatter:'{value}%'}, min:0}),
+    tooltip:Object.assign(base().tooltip,{formatter:p=>tip(p.data.st.label,p.data.st,`<div style="margin-top:3px">Avg monthly income <b>${money(p.data.st.inc)}</b></div>`)}),
+    series:[{ type:'scatter', data: rr.map(x => { const dep = x.rows[0].Department; return { value:[Math.round(x.inc), +(x.rate*100).toFixed(1)], st:x, f:{JobRole:x.raw},
+        symbolSize: 10 + 44*Math.sqrt(x.n/maxN), itemStyle:{ color: x.small?css('--smalln'):dc[dep], opacity: sel.length&&!sel.includes(x.key)?0.25:0.85, borderColor:css('--surface'), borderWidth:2 },
+        label:{ show:true, formatter:x.label+(x.small?' (n<20)':''), position:'right', color:css('--fg2'), fontSize:10.5 } }; }),
+      markLine: baseline(false), labelLayout:{hideOverlap:true} }] }), {aria:'Bubble chart of income versus attrition by role'});
+  // scorecard
+  scorecard('o3', roles);
+  grid('o4', CUR);
+}
+const SC = { key:'rate', dir:-1 };
+function scorecard(id, roles){
+  const el = document.getElementById(id);
+  const cols = [['label','Role'],['n','Headcount','num'],['l','Leavers','num'],['rate','Attrition','num'],['lift','Lift','num'],['inc','Avg income','num'],['eng','Avg engagement','num'],['ot','% overtime','num'],['yslp','Avg yrs since promo','num']];
+  const rs = [...roles].sort((a,b)=> (a[SC.key]>b[SC.key]?1:-1)*SC.dir);
+  const mxI = Math.max(...roles.map(x=>x.inc),1);
+  const cell = (x,k) => {
+    if (k==='label') return `${esc(x.label)}${x.small?' <span class="pill small">n&lt;20</span>':''}`;
+    if (k==='rate'){ const bg = x.small?'transparent':seq(x.rate); return `<span style="background:${bg};color:${x.small?'inherit':ink(bg)};padding:2px 7px;border-radius:4px">${pct(x.rate)}</span>`; }
+    if (k==='lift'){ const bg = x.small?'transparent':div(x.lift); return `<span style="background:${bg};color:${x.small?'inherit':ink(bg)};padding:2px 7px;border-radius:4px">${x.lift.toFixed(2)}×</span>`; }
+    if (k==='inc') return `<span class="cellbar" style="width:${x.inc/mxI*50}px;background:var(--stay)"></span>${money(x.inc)}`;
+    if (k==='eng') return x.eng.toFixed(0); if (k==='ot') return pct(x.ot,0); if (k==='yslp') return x.yslp.toFixed(1);
+    return num(x[k]);
+  };
+  el.innerHTML = `<div class="tw"><table><thead><tr>${cols.map(([k,l,c])=>`<th class="${c||''}" data-k="${k}" tabindex="0" ${SC.key===k?`aria-sort="${SC.dir<0?'descending':'ascending'}"`:''}>${l}</th>`).join('')}</tr></thead>
+   <tbody>${rs.map(x=>`<tr class="click ${x.small?'dim':''}" data-role="${esc(x.key)}">${cols.map(([k,,c])=>`<td class="${c||''}">${cell(x,k)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+   <div class="hint" style="margin-top:6px">Attrition: sequential scale. Lift: diverging, blue below the company rate, red above. Click a row to filter to that role.</div>`;
+  el.querySelectorAll('th').forEach(th=>{ const f=()=>{ const k=th.dataset.k; if(SC.key===k) SC.dir*=-1; else {SC.key=k; SC.dir=-1;} scorecard(id, roles); }; th.onclick=f; th.onkeydown=e=>{if(e.key==='Enter')f();}; });
+  el.querySelectorAll('tr[data-role]').forEach(tr=>tr.onclick=()=>{ setFilter({JobRole:tr.dataset.role}); update(); });
+}
+
+function pDemo(P){
+  const m = M(CUR);
+  const young = CUR.filter(r=>r.AgeBand==='18–25'), single = CUR.filter(r=>r.MaritalStatus==='Single');
+  const rest = CUR.filter(r=>r.AgeBand!=='18–25' && r.MaritalStatus!=='Single'), both = CUR.filter(r=>r.AgeBand==='18–25' && r.MaritalStatus==='Single');
+  const my=M(young), ms=M(single), mr=M(rest), mb=M(both);
+  const sw = m.n ? `Employees aged 18–25 leave at <b>${my.n?pct(my.rate):'–'}</b> and single employees at <b>${ms.n?pct(ms.rate):'–'}</b>, compared with ${mr.n?pct(mr.rate):'–'} for everyone who is neither. These groups overlap with junior, lower-paid roles, so treat them as context and not as a cause.` : 'No employees in view.';
+  P.innerHTML = head(PG(), sw) + emptyGuard(m) + attrNote() + `
+  <div class="kpis">${kHead(m)}${kRate(m)}${kpi('Share aged 18–25', pct(my.n/(m.n||1),0), `company ${pct(shareOf(ALL,r=>r.AgeBand==='18–25'),0)}`)}${kpi('Share single', pct(ms.n/(m.n||1),0), `company ${pct(shareOf(ALL,r=>r.MaritalStatus==='Single'),0)}`)}${kpi('Female share', pct(shareOf(CUR,r=>r.Gender==='Female'),0), 'company '+pct(shareOf(ALL,r=>r.Gender==='Female'),0))}${kRel('Avg age', avgOf(CUR,'Age'), avgOf(ALL,'Age'), v=>v.toFixed(1))}</div>
+  <div class="grid">
+    ${card('d1','Age pyramid by gender','Headcount per age group. Female to the left, male to the right, split by stayed and left.','s7','tall', slLegend())}
+    <section class="card s5"><h3>Youngest & single employees vs everyone else</h3><div class="sub">Descriptive only. Age, gender and marital status are left out of the risk model on purpose.</div>
+      <div class="callout" style="margin-top:6px">
+        <div class="k"><div class="l">Aged 18–25</div><div class="v">${my.n?pct(my.rate):'–'}</div><div class="l">n=${num(my.n)} · ${my.n?my.lift.toFixed(1)+'× company':''}</div></div>
+        <div class="k"><div class="l">Single</div><div class="v">${ms.n?pct(ms.rate):'–'}</div><div class="l">n=${num(ms.n)} · ${ms.n?ms.lift.toFixed(1)+'× company':''}</div></div>
+        <div class="k"><div class="l">Both</div><div class="v">${mb.n?pct(mb.rate):'–'}</div><div class="l">n=${num(mb.n)}${mb.small?' · small group':''}</div></div>
+        <div class="k"><div class="l">Neither</div><div class="v">${mr.n?pct(mr.rate):'–'}</div><div class="l">n=${num(mr.n)}</div></div>
+      </div>
+      <div class="note" style="margin-top:10px">Of employees aged 18–25 in view, <b>${pct(young.filter(r=>r.JobLevel===1).length/(my.n||1),0)}</b> are at job level 1 and <b>${pct(young.filter(r=>r.OverTime==='Yes').length/(my.n||1),0)}</b> work overtime. Act on levers like level, pay and workload, not on age or marital status. Use these cuts to check that programmes reach everyone fairly.</div>
+    </section>
+    ${card('d2','Age band','','s4','short')}${card('d3','Marital status','','s4','short')}${card('d4','Gender','','s4','short')}
+    ${card('d5','Education level','','s4','short')}${card('d6','Education field','','s4','short')}
+    <section class="card s4"><h3>Commute × business travel</h3><div class="sub">Attrition rate per cell</div><div class="chart short" id="d7"></div>${seqLegend()}</section>
+  </div>`;
+  // pyramid
+  const bins = [[18,24],[25,29],[30,34],[35,39],[40,44],[45,49],[50,54],[55,60]]; const bl = bins.map(b=>b[0]+'–'+b[1]);
+  const cnt = (g,s) => bins.map(([a,b]) => CUR.filter(r=>r.Gender===g && r.Status===s && r.Age>=a && r.Age<=b).length);
+  const ser = (g,s,sign) => ({ name:`${g} · ${s}`, type:'bar', stack:g, barWidth:'72%', data:cnt(g,s).map((v,i)=>({value:sign*v, f:{Gender:g, Status:s}})),
+    itemStyle:{color: s==='Left'?css('--left'):css('--stay'), borderRadius: 2, borderColor:css('--surface'), borderWidth:1} });
+  mount('d1', Object.assign(base(), { grid:{left:6,right:12,top:26,bottom:6,containLabel:true},
+    xAxis: axis({type:'value', axisLabel:{formatter:v=>Math.abs(v)}}),
+    yAxis: axis({type:'category', data:bl, axisLabel:{color:css('--fg2')}}),
+    graphic:[{type:'text', left:'12%', top:4, style:{text:'← Female', fill:css('--muted'), font:'600 11px '+FONT}},{type:'text', right:'6%', top:4, style:{text:'Male →', fill:css('--muted'), font:'600 11px '+FONT}}],
+    tooltip:{...base().tooltip, trigger:'axis', axisPointer:{type:'shadow'}, formatter: ps => { const age=ps[0].axisValue; const g = k => ps.filter(p=>p.seriesName.startsWith(k)); const row = k => { const a=g(k), l=Math.abs((a.find(p=>p.seriesName.endsWith('Left'))||{value:0}).value), s=Math.abs((a.find(p=>p.seriesName.endsWith('Stayed'))||{value:0}).value); return `<div>${k}: ${s+l} people, ${l} left${s+l?` (${pct(l/(s+l))})`:''}${s+l<MIN_N?' · small group':''}</div>`; }; return `<b>Age ${age}</b>${row('Female')}${row('Male')}`; } },
+    series:[ser('Female','Stayed',-1), ser('Female','Left',-1), ser('Male','Stayed',1), ser('Male','Left',1)] }), {aria:'Age pyramid by gender and status'});
+  rateBar('d2','AgeBand'); rateBar('d3','MaritalStatus'); rateBar('d4','Gender'); rateBar('d5','Education'); rateBar('d6','EducationField',{horiz:true, sort:true});
+  heat('d7','BusinessTravel','DistanceBand');
+}
+
+function pComp(P){
+  const m = M(CUR); const ib = group(CUR,'IncomeBand'); const q1 = ib.find(x=>x.key==='Q1 (lowest)'), q4 = ib.find(x=>x.key==='Q4 (highest)');
+  const under = CUR.filter(r=>r.CompaRatio<0.85), mu=M(under);
+  const sw = q1&&q4 ? `The lowest-paid quarter of employees leaves at <b>${pct(q1.rate)}</b>, against ${pct(q4.rate)} for the highest-paid quarter. Employees paid below 85% of their role-and-level median leave at <b>${mu.n?pct(mu.rate):'–'}</b>${mu.n?` (n=${mu.n})`:''}.` : 'Pay comparisons need a wider view. Remove a filter to see all income quartiles.';
+  const wi = S.wi;
+  P.innerHTML = head(PG(), sw) + emptyGuard(m) + attrNote() + `
+  <div class="kpis">${kRate(m)}${kRel('Avg monthly income',m.inc,BASE.inc,money)}${kRel('Median compa-ratio', median(CUR.map(r=>r.CompaRatio)), 1, v=>v.toFixed(2))}${kpi('Underpaid for level (<0.85)', num(mu.n), `${mu.n?pct(mu.rate)+' attrition':''}`, mu.n&&mu.rate>BASE_RATE?'bad':'')}${kRel('Avg salary hike', avgOf(CUR,'PercentSalaryHike'), avgOf(ALL,'PercentSalaryHike'), v=>v.toFixed(1)+'%')}${kpi('No stock options', pct(shareOf(CUR,r=>r.StockOptionLevel===0),0), `company ${pct(shareOf(ALL,r=>r.StockOptionLevel===0),0)}`)}</div>
+  <div class="grid">
+    ${card('p1','Monthly income by job level','Box = middle 50%, whiskers = 1.5 × IQR. Compare the two boxes within each level: the pay gap between leavers and stayers is small once level is held fixed.','s7','tall', slLegend())}
+    <section class="card s5"><h3>What-if: raise pay for underpaid employees</h3><div class="sub">Estimate from the logistic model’s sensitivity to pay and compa-ratio. Applies to everyone in view.</div>
+      <div class="ctls" style="margin-top:6px">
+        <div class="ctl"><label for="wix">Compa-ratio below</label><output id="wixo">${wi.x.toFixed(2)}</output><input id="wix" type="range" min="0.6" max="1.1" step="0.01" value="${wi.x}"></div>
+        <div class="ctl"><label for="wiy">Raise by</label><output id="wiyo">${wi.y}%</output><input id="wiy" type="range" min="0" max="30" step="1" value="${wi.y}"></div>
+      </div><div class="callout" id="wiout" style="margin-top:12px"></div>
+      <div class="hint" style="margin-top:8px">Estimates show association-based sensitivity, not proof of cause. Replacement cost uses the assumption on page 8 (currently ${S.sim.cost}% of annual salary).</div>
+    </section>
+    ${card('p2','Income quartile','','s4','short')}${card('p3','Stock option level','','s4','short')}${card('p4','Salary hike %','Attrition rate at each hike %. Hollow points = small groups.','s4','short')}
+    ${card('p5','Compa-ratio vs monthly income','Each dot is an employee. Shaded band = underpaid for level (< 0.85). Click a dot to filter its compa-ratio band.','s12','tall', slLegend())}
+  </div>`;
+  // boxplot
+  const lv = [1,2,3,4,5]; const q = a => { if(!a.length) return null; a=[...a].sort((x,y)=>x-y); const qq=p=>{const i=(a.length-1)*p, lo=Math.floor(i); return a[lo]+(a[Math.min(lo+1,a.length-1)]-a[lo])*(i-lo);}; const Q1=qq(.25), Q3=qq(.75), I=Q3-Q1; return [Math.max(a[0],Q1-1.5*I), Q1, qq(.5), Q3, Math.min(a[a.length-1],Q3+1.5*I), a.length]; };
+  const bx = s => lv.map(l => { const v=q(CUR.filter(r=>r.JobLevel===l && r.Status===s).map(r=>r.MonthlyIncome)); return v?{value:v.slice(0,5), n:v[5], f:{JobLevel:l}}:{value:[]}; });
+  const bt = p => `<b>Level ${p.name} · ${p.seriesName}</b><br>n=${p.data.n}${p.data.n<MIN_N?' (small group)':''}<br>Median ${money(p.data.value[2])}<br>Middle 50%: ${money(p.data.value[1])} – ${money(p.data.value[3])}`;
+  mount('p1', Object.assign(base(), { legend:{show:false},
+    xAxis: axis({type:'category', data:lv.map(String), name:'Job level', nameLocation:'middle', nameGap:24}),
+    yAxis: axis({type:'value', axisLabel:{formatter:v=>'$'+v/1000+'K'}}),
+    tooltip:{...base().tooltip, formatter:bt},
+    series:['Stayed','Left'].map(s => ({ name:s, type:'boxplot', boxWidth:[10,26], data:bx(s), itemStyle:{color:css(s==='Left'?'--left':'--stay')+'33', borderColor:css(s==='Left'?'--left':'--stay'), borderWidth:1.5} })) }), {aria:'Income distribution by level and status'});
+  rateBar('p2','IncomeBand'); rateBar('p3','StockOptionLevel');
+  // hike line
+  const hk = group(rowsX('PercentSalaryHike'),'PercentSalaryHike'); const hs = S.f.PercentSalaryHike||[];
+  mount('p4', Object.assign(base(), { xAxis: axis({type:'category', data:hk.map(x=>x.raw+'%'), axisLabel:{color:css('--muted'),fontSize:10.5}}), yAxis: axis({type:'value', axisLabel:{formatter:'{value}%'}}),
+    tooltip:Object.assign(base().tooltip,{formatter:p=>tip('Salary hike '+p.data.st.label,p.data.st)}),
+    series:[{type:'line', data:hk.map(x=>({value:+(x.rate*100).toFixed(1), st:x, f:{PercentSalaryHike:x.raw}, symbolSize: x.small?7:8, itemStyle:{color: x.small?css('--surface'):css('--left'), borderColor:css('--left'), borderWidth:2, opacity: hs.length&&!hs.includes(x.key)?0.3:1}})),
+      lineStyle:{color:css('--left'), width:2}, symbol:'circle', markLine:baseline(false)}] }), {aria:'Attrition by salary hike'});
+  // scatter
+  const sc = s => CUR.filter(r=>r.Status===s).map(r=>({ value:[r.CompaRatio, r.MonthlyIncome], f:{CompaBand:r.CompaBand}, r }));
+  mount('p5', Object.assign(base(), { grid:{left:8,right:20,top:20,bottom:8,containLabel:true},
+    xAxis: axis({type:'value', name:'Compa-ratio (pay ÷ role-and-level median)', nameLocation:'middle', nameGap:26, min:0.3, max:v=>Math.ceil(v.max*10)/10}),
+    yAxis: axis({type:'log', name:'Monthly income (log)', axisLabel:{formatter:v=>'$'+v/1000+'K'}}),
+    tooltip:Object.assign(base().tooltip,{formatter:p=>{ const r=p.data.r; return `<b>Emp #${r.EmployeeNumber}</b> · ${r.Status}<br>${esc(r.JobRole)}, level ${r.JobLevel}<br>Income ${money(r.MonthlyIncome)}<br>Compa-ratio ${r.CompaRatio.toFixed(2)}`; }}),
+    series:[ { name:'Stayed', type:'scatter', data:sc('Stayed'), symbolSize:5, itemStyle:{color:css('--stay'), opacity:.45},
+        markArea:{ silent:true, itemStyle:{color:css('--left'), opacity:.07}, label:{show:true, position:'insideTop', color:css('--fg2'), fontSize:11, formatter:'Underpaid for level'}, data:[[{xAxis:0.3},{xAxis:0.85}]] },
+        markLine:{ silent:true, symbol:'none', lineStyle:{color:css('--fg2'), type:'dashed'}, label:{formatter:'0.85', color:css('--fg2')}, data:[{xAxis:0.85},{xAxis:1}] } },
+      { name:'Left', type:'scatter', data:sc('Left'), symbolSize:7, itemStyle:{color:css('--left'), opacity:.9, borderColor:css('--surface'), borderWidth:1} } ] }), {aria:'Compa-ratio scatter'});
+  // what-if
+  const runWI = () => {
+    const lvr = { pay: wi.y/100, payElig: r => r.CompaRatio < wi.x, cost: S.sim.cost/100 };
+    const elig = CUR.filter(lvr.payElig); const res = scenario(CUR, lvr); const el = M(elig);
+    document.getElementById('wiout').innerHTML = `
+      <div class="k"><div class="l">Employees eligible</div><div class="v">${num(elig.length)}</div><div class="l">${elig.length?pct(el.rate)+' current attrition':''}</div></div>
+      <div class="k"><div class="l">Est. leavers avoided</div><div class="v">${res.avoided.toFixed(1)}</div><div class="l">of ${num(m.l)} leavers in view</div></div>
+      <div class="k"><div class="l">Annual cost of raises</div><div class="v">${moneyK(res.payCost)}</div><div class="l">${money(res.payCost/(elig.length||1))} per person</div></div>
+      <div class="k"><div class="l">Replacement cost avoided</div><div class="v">${moneyK(res.saved)}</div><div class="l">${res.payCost? (res.saved/res.payCost).toFixed(2)+' saved per $1 spent':''}</div></div>`;
+  };
+  runWI();
+  ['x','y'].forEach(k => { const i=document.getElementById('wi'+k); i.oninput = () => { wi[k] = +i.value; document.getElementById('wi'+k+'o').textContent = k==='x'? wi.x.toFixed(2) : wi.y+'%'; runWI(); save(); }; });
+}
+function median(a){ if(!a.length) return 0; a=[...a].sort((x,y)=>x-y); const h=a.length>>1; return a.length%2?a[h]:(a[h-1]+a[h])/2; }
+
+function pCareer(P){
+  const m = M(CUR); const tb = group(CUR,'TenureBand'); const early = CUR.filter(r=>r.YearsAtCompany<=2), me = M(early);
+  const sw = me.n ? `<b>${pct(me.rate)}</b> of employees in their first two years have left, versus ${pct(M(CUR.filter(r=>r.YearsAtCompany>2)).rate)} after that. That early-tenure cliff accounts for <b>${pct(me.l/(m.l||1),0)}</b> of leavers in view. A recent manager change shows a similar pattern.` : 'No employees in view.';
+  const flags = [['JobHopperFlag','Job hoppers','5+ prior employers'],['PromotionStagnation','Promotion stagnation','No promotion in 5+ years'],['ManagerChangeRecent','Recent manager change','≤ 1 year with current manager']];
+  P.innerHTML = head(PG(), sw) + emptyGuard(m) + attrNote() + `
+  <div class="kpis">${kRel('Avg tenure',m.ten,BASE.ten,v=>v.toFixed(1)+' yrs')}${kpi('In first 2 years', pct(me.n/(m.n||1),0), 'company '+pct(shareOf(ALL,r=>r.YearsAtCompany<=2),0))}${kpi('First-2-year attrition', me.n?pct(me.rate):'–', me.n? pp(me.rate,BASE_RATE)+' vs company':'' , me.rate>BASE_RATE?'bad':'')}${kRel('Avg yrs since promotion',m.yslp,BASE.yslp,v=>v.toFixed(1)+' yrs',false)}${kRel('Avg trainings / yr', avgOf(CUR,'TrainingTimesLastYear'), avgOf(ALL,'TrainingTimesLastYear'), v=>v.toFixed(1))}${kRate(m)}</div>
+  <div class="tiles">${flags.map(([k,l,d])=>{ const s=M(CUR.filter(r=>r[k]===1)); const on=(S.f[k]||[]).includes('1'); return `<button type="button" class="tile ${on?'on':''}" data-flag="${k}" aria-pressed="${on}"><span class="l">${l}</span><span class="v">${s.n?s.lift.toFixed(2)+'×':'–'}</span><span class="d">${d} · ${pct(s.rate)} attrition · n=${num(s.n)}${s.small?' (small)':''}</span></button>`; }).join('')}</div>
+  <div class="grid" style="margin-top:12px">
+    ${card('k1','Attrition by tenure band','The early-tenure cliff','s4')}
+    ${card('k2','Years since last promotion & years with current manager','Attrition rate at each year value. Hollow points = n < 20.','s8','', `<div class="legend"><span><i style="background:var(--c1)"></i>Years since last promotion</span><span><i style="background:var(--c3)"></i>Years with current manager</span></div>`)}
+    ${card('k3','Retention curve by department','Share still employed after N years (Kaplan–Meier estimate, stayers censored at current tenure). Curves stop when fewer than 10 people remain at risk.','s8','', `<div class="legend"><span><i style="background:var(--c1)"></i>Research &amp; Development</span><span><i style="background:var(--c2)"></i>Sales</span><span><i style="background:var(--c3)"></i>Human Resources</span></div>`)}
+    ${card('k4','Trainings last year','','s4')}
+  </div>`;
+  document.querySelectorAll('[data-flag]').forEach(b=>b.onclick=()=>{ setFilter({[b.dataset.flag]:1}); update(); });
+  rateBar('k1','TenureBand'); rateBar('k4','TrainingTimesLastYear');
+  const line = (dim, color, max) => { const g = group(rowsX(dim), dim).filter(x=>x.raw<=max); const sel=S.f[dim]||[];
+    return { name:DIM[dim].l, type:'line', symbol:'circle', data: Array.from({length:max+1},(_,i)=>{ const x=g.find(y=>y.raw===i); return x?{value:[i,+(x.rate*100).toFixed(1)], st:x, f:{[dim]:i}, symbolSize: 7, itemStyle:{color: x.small?css('--surface'):color, borderColor:color, borderWidth:2, opacity:sel.length&&!sel.includes(x.key)?0.3:1}}:null; }).filter(Boolean),
+      lineStyle:{color, width:2}, itemStyle:{color} }; };
+  const l1 = line('YearsSinceLastPromotion', css('--c1'), 15), l2 = line('YearsWithCurrManager', css('--c3'), 17); l1.markLine = baseline(false);
+  mount('k2', Object.assign(base(), { xAxis: axis({type:'value', name:'Years', nameLocation:'middle', nameGap:24, min:0, max:17, interval:1}), yAxis: axis({type:'value', axisLabel:{formatter:'{value}%'}}),
+    tooltip:Object.assign(base().tooltip,{formatter:p=>tip(`${p.seriesName}: ${p.data.st.raw}`,p.data.st)}), series:[l1,l2] }), {aria:'Attrition by years since promotion and with manager'});
+  // KM
+  const km = dep => { const rs=CUR.filter(r=>r.Department===dep); if(!rs.length) return []; let s=1; const pts=[[0,100]]; for(let t=0;t<=40;t++){ const atRisk=rs.filter(r=>r.YearsAtCompany>=t).length; if(atRisk<10) break; const d=rs.filter(r=>r.AttritionFlag&&r.YearsAtCompany===t).length; s*=1-d/atRisk; pts.push([t+1,+(s*100).toFixed(1), atRisk]); } return pts; };
+  const dc = [['Research & Development','--c1'],['Sales','--c2'],['Human Resources','--c3']];
+  mount('k3', Object.assign(base(), { xAxis: axis({type:'value', name:'Years at company', nameLocation:'middle', nameGap:24, min:0}), yAxis: axis({type:'value', min:v=>Math.max(0,Math.floor(v.min/10)*10), max:100, axisLabel:{formatter:'{value}%'}}),
+    tooltip:{...base().tooltip, trigger:'axis', formatter:ps=>`<b>After ${ps[0].value[0]} yrs</b>`+ps.map(p=>`<div>${p.marker}${p.seriesName}: <b>${p.value[1]}%</b> still employed${p.value[2]?` · ${p.value[2]} at risk`:''}</div>`).join('')},
+    series: dc.map(([d,c])=>({ name:d, type:'line', step:'end', symbol:'none', data:km(d), lineStyle:{color:css(c), width:2}, itemStyle:{color:css(c)}, f:{Department:d} })) }),
+    { onClick:p=>{ setFilter({Department:p.seriesName}); update(); }, aria:'Retention curves by department' });
+}
+
+function pEngage(P){
+  const m = M(CUR); const ot = M(CUR.filter(r=>r.OverTime==='Yes')), no = M(CUR.filter(r=>r.OverTime==='No'));
+  const lv = CUR.filter(r=>r.AttritionFlag), st = CUR.filter(r=>!r.AttritionFlag);
+  const outL = lv.filter(r=>r.PerformanceRating===4).length/(lv.length||1), outS = st.filter(r=>r.PerformanceRating===4).length/(st.length||1);
+  const sw = ot.n&&no.n ? `People working overtime leave at <b>${pct(ot.rate)}</b>, ${(ot.rate/(no.rate||1)).toFixed(1)}× the rate of those who don’t (${pct(no.rate)}). Leavers’ engagement averages ${M(lv).eng.toFixed(0)} versus ${M(st).eng.toFixed(0)} for stayers. Top performers are <b>not</b> leaving disproportionately: ${pct(outL,0)} of leavers were rated Outstanding, compared with ${pct(outS,0)} of stayers.` : `Overtime comparisons need both groups in view. ${m.n?`Overtime share here is ${pct(m.ot,0)}.`:''}`;
+  P.innerHTML = head(PG(), sw) + emptyGuard(m) + attrNote() + `
+  <div class="kpis">${kRel('Overtime share',m.ot,BASE.ot,v=>pct(v,0),false)}${kpi('Overtime attrition', ot.n?pct(ot.rate):'–', no.n?'vs '+pct(no.rate)+' without':'', ot.rate>BASE_RATE?'bad':'')}${kRel('Avg engagement index',m.eng,BASE.eng,v=>v.toFixed(0)+' / 100')}${kpi('Poor work-life balance', pct(CUR.filter(r=>r.WorkLifeBalance===1).length/(m.n||1),0), 'rated “Bad” · company '+pct(shareOf(ALL,r=>r.WorkLifeBalance===1),0))}${kpi('Leavers rated Outstanding', lv.length?pct(outL,0):'–', 'stayers '+pct(outS,0))}${kRate(m)}</div>
+  <div class="grid">
+    <section class="card s5"><h3>Overtime × work-life balance</h3><div class="sub">Attrition rate per cell</div><div class="chart short" id="e1"></div>${seqLegend()}</section>
+    ${card('e2','Business travel × overtime','Attrition rate. Both factors add to each other.','s7','short', `<div class="legend"><span><i style="background:var(--c1)"></i>No overtime</span><span><i style="background:var(--c3)"></i>Overtime</span></div>`)}
+    ${card('e3','Satisfaction profile: stayed vs left','Share of each group answering Low → Very High. Left of zero = Low/Medium.','s7','tall', `<div class="legend"><span><i style="background:${div(0.25)}"></i>Low</span><span><i style="background:${div(0.6)}"></i>Medium</span><span><i style="background:${div(1.6)}"></i>High</span><span><i style="background:${div(4)}"></i>Very High</span></div>`)}
+    ${card('e4','Engagement index distribution','Share of each group per 10-point band','s5','tall', slLegend())}
+    <section class="card s12"><h3>Are we losing top performers?</h3><div class="grid" style="margin-top:4px"><div class="s4" style="min-width:0"><div class="chart short" id="e5"></div></div>
+      <div class="s8 note" style="align-self:center">Only two ratings appear in this data, Excellent (3) and Outstanding (4), so performance ratings barely separate people. Outstanding-rated employees leave at <b>${pct(M(CUR.filter(r=>r.PerformanceRating===4)).rate)}</b> and Excellent-rated at <b>${pct(M(CUR.filter(r=>r.PerformanceRating===3)).rate)}</b>: no meaningful difference. <b>Answer: no, not disproportionately.</b> The bigger story is that overtime, low pay and early tenure drive exits regardless of rating. Because the ratings are this compressed, “no top-performer drain” is weak evidence. A richer performance signal would be needed to confirm it.</div></div></section>
+  </div>`;
+  heat('e1','WorkLifeBalance','OverTime');
+  // travel x OT grouped
+  const tv = ['Non-Travel','Travel_Rarely','Travel_Frequently']; const rsT = ALL.filter(r=>pass(r,'BusinessTravel')&&pass(r,'OverTime'));
+  const gs = o => tv.map(t => { const s=M(rsT.filter(r=>r.BusinessTravel===t&&r.OverTime===o)); s.label=`${TRAVEL[t]} · ${o==='Yes'?'overtime':'no overtime'}`; return {value:+(s.rate*100).toFixed(1), st:s, f:{BusinessTravel:t, OverTime:o}, itemStyle:{color:s.small?css('--smalln'):css(o==='Yes'?'--c3':'--c1'), borderRadius:[4,4,0,0], decal:s.small?smallDecal():null}}; });
+  mount('e2', Object.assign(base(), { xAxis: axis({type:'category', data:tv.map(t=>TRAVEL[t])}), yAxis: axis({type:'value', axisLabel:{formatter:'{value}%'}}),
+    tooltip:Object.assign(base().tooltip,{formatter:p=>tip(p.data.st.label,p.data.st)}),
+    series:[{name:'No overtime', type:'bar', barGap:'12%', barMaxWidth:40, data:gs('No'), markLine:baseline(false), label:{show:true,position:'top',formatter:'{c}%',color:css('--fg2'),fontSize:10.5}},
+            {name:'Overtime', type:'bar', barMaxWidth:40, data:gs('Yes'), label:{show:true,position:'top',formatter:'{c}%',color:css('--fg2'),fontSize:10.5}}] }), {aria:'Attrition by travel and overtime'});
+  // diverging stacked satisfaction
+  const dims = ['EnvironmentSatisfaction','JobSatisfaction','RelationshipSatisfaction','JobInvolvement','WorkLifeBalance'];
+  const short = {EnvironmentSatisfaction:'Environment', JobSatisfaction:'Job', RelationshipSatisfaction:'Relationships', JobInvolvement:'Involvement', WorkLifeBalance:'Work-life balance'};
+  const cats = []; dims.forEach(d => ['Stayed','Left'].forEach(s => cats.push(`${short[d]} · ${s}`)));
+  const levelCol = [div(0.25), div(0.6), div(1.6), div(4)];
+  const share = (d,s,v) => { const g=CUR.filter(r=>r.Status===s); return g.length? g.filter(r=>r[d]===v).length/g.length*100 : 0; };
+  const lname = (d,v) => d==='WorkLifeBalance'?WLB[v]:SAT[v];
+  const mkS = (v, sign) => ({ name:SAT[v], type:'bar', stack:'s', barWidth:'62%', itemStyle:{color:levelCol[v-1]},
+    data: dims.flatMap(d => ['Stayed','Left'].map(s => ({ value:+(sign*share(d,s,v)).toFixed(1), f:{[d]:v}, d, s, v }))) });
+  mount('e3', Object.assign(base(), { grid:{left:6,right:16,top:10,bottom:6,containLabel:true},
+    xAxis: axis({type:'value', axisLabel:{formatter:v=>Math.abs(v)+'%'}, min:-70, max:100}),
+    yAxis: axis({type:'category', data:cats, inverse:true, axisLabel:{color:css('--fg2'), fontSize:11, formatter:v=>v.endsWith('Left')?'{l|'+v+'}':v, rich:{l:{color:css('--left'), fontWeight:700, fontSize:11}}}}),
+    tooltip:Object.assign(base().tooltip,{formatter:p=>`<b>${short[p.data.d]} · ${p.data.s}</b><br>${lname(p.data.d,p.data.v)}: <b>${Math.abs(p.value).toFixed(1)}%</b> of ${p.data.s.toLowerCase()} employees`}),
+    series:[mkS(2,-1), mkS(1,-1), mkS(3,1), mkS(4,1)] }), {aria:'Diverging stacked satisfaction profile'});
+  // engagement histogram
+  const bins = Array.from({length:10},(_,i)=>i*10);
+  const h = s => { const g=CUR.filter(r=>r.Status===s); return bins.map(b=>({value: g.length? +(g.filter(r=>r.EngagementIndex>=b && (r.EngagementIndex<b+10 || (b===90&&r.EngagementIndex<=100))).length/g.length*100).toFixed(1):0, f:{Status:s}})); };
+  mount('e4', Object.assign(base(), { xAxis: axis({type:'category', data:bins.map(b=>b+'–'+(b+10)), name:'Engagement index', nameLocation:'middle', nameGap:24}), yAxis: axis({type:'value', axisLabel:{formatter:'{value}%'}}),
+    tooltip:{...base().tooltip, trigger:'axis', axisPointer:{type:'shadow'}, formatter:ps=>`<b>Engagement ${ps[0].axisValue}</b>`+ps.map(p=>`<div>${p.marker}${p.seriesName}: ${p.value}% of group</div>`).join('')},
+    series:['Stayed','Left'].map(s=>({ name:s, type:'bar', barGap:'8%', data:h(s), itemStyle:{color:css(s==='Left'?'--left':'--stay'), borderRadius:[3,3,0,0]} })) }),
+    { aria:'Engagement distribution' });
+  rateBar('e5','PerformanceRating');
+}
+
+function pRisk(P){
+  const R = D.report, lr = R.logistic, gb = R.gbm;
+  const cur = CUR.filter(r=>!r.AttritionFlag); const bands = group(cur,'RiskBand');
+  const hi = bands.find(b=>b.key==='High');
+  const allCur = ALL.filter(r=>!r.AttritionFlag);
+  const sw = cur.length ? `<b>${hi?num(hi.n):0}</b> current employees in view (${pct((hi?hi.n:0)/cur.length,0)}) score as high flight risk. The model ranks leavers above stayers ${Math.round(lr.auc*100)}% of the time on held-out data. That makes it useful for deciding whom to talk to first, not for predicting who will leave. Overtime, low stock options and low satisfaction carry the most weight.` : 'No current employees in view. The watch list only covers people still employed.';
+  P.innerHTML = head(PG(), sw) + `
+  <div class="note warn" style="margin-top:12px"><b>Decision support, not an automated decision.</b> Scores are probabilities from a model trained on one historical snapshot. They show associations, not causes. Use a score to start a stay conversation, never to make pay, promotion or exit decisions about a person. Gender, age and marital status are excluded from the model. People are identified by employee number only.</div>
+  <div class="kpis">${kpi('ROC-AUC · logistic', lr.auc.toFixed(3), `held-out 20% (n=${R.n_test})`)}${kpi('ROC-AUC · gradient boosting', gb.auc.toFixed(3), 'comparison model')}${kpi('Precision @ '+lr.threshold, pct(lr.precision,0), 'of flagged people, share who left')}${kpi('Recall @ '+lr.threshold, pct(lr.recall,0), 'of leavers, share flagged')}${kpi('High-risk current staff', num(hi?hi.n:0), `of ${num(cur.length)} in view`, hi&&hi.n?'bad':'')}${kpi('Avg risk · current staff', cur.length?pct(cur.reduce((a,r)=>a+r.FlightRiskScore,0)/cur.length,1):'–', `all current ${pct(allCur.reduce((a,r)=>a+r.FlightRiskScore,0)/allCur.length,1)}`)}</div>
+  <div class="grid">
+    ${card('r1','What moves the risk score (logistic regression)','Standardised coefficients, top 14. Red raises risk, blue lowers it. Associations, not causes.','s6','tall')}
+    ${card('r2','Gradient boosting: permutation importance','Drop in held-out AUC when each feature is shuffled. A check that the drivers hold up.','s6','tall')}
+    <section class="card s4"><h3>Confusion matrix · logistic @ ${lr.threshold}</h3><div class="sub">Held-out test set (${R.n_test} people). Threshold chosen to maximise F1, because with 16% leavers a 0.5 cutoff flags too few.</div>
+      <div class="cm" style="margin-top:8px"><div class="h"></div><div class="h">Predicted leave</div><div class="h">Predicted stay</div>
+        <div class="h" style="align-self:center">Left</div><div class="tp"><b>${lr.confusion.tp}</b>true positive</div><div class="e"><b>${lr.confusion.fn}</b>missed</div>
+        <div class="h" style="align-self:center">Stayed</div><div class="e"><b>${lr.confusion.fp}</b>false alarm</div><div class="tn"><b>${lr.confusion.tn}</b>true negative</div></div>
+      <div class="hint" style="margin-top:8px">F1 ${lr.f1} (logistic) vs ${gb.f1} (gradient boosting @ 0.5, class-weighted). The logistic model is kept because it scores as well and is explainable.</div></section>
+    ${card('r3','Flight-risk distribution · current employees','Out-of-fold scores: nobody is scored by a model that saw their own outcome. Bands: Low < 15%, Medium 15–40%, High ≥ 40%.','s5','short')}
+    <section class="card s3"><h3>Risk segments</h3><div class="sub">Current employees in view. Click to filter.</div><div class="tiles" style="grid-template-columns:1fr;margin-top:4px">${['High','Medium','Low'].map(b=>{ const x=bands.find(y=>y.key===b); const on=(S.f.RiskBand||[]).includes(b); return `<button type="button" class="tile ${on?'on':''}" data-band="${b}" aria-pressed="${on}"><span class="l"><span class="pill ${b}">${b}</span></span><span class="v">${x?num(x.n):0}</span><span class="d">${cur.length?pct((x?x.n:0)/cur.length,0):'–'} of current staff in view</span></button>`; }).join('')}</div></section>
+  </div>
+  <div class="section-label" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">Watch list · top current employees by flight risk
+    <label for="wn" style="text-transform:none;letter-spacing:0;font-weight:500">Show <select id="wn" class="numin">${[25,50,100].map(n=>`<option ${S.watchN===n?'selected':''}>${n}</option>`).join('')}</select></label></div>
+  <div id="r4"></div>`;
+  const co = R.logistic_coefficients.filter(([f])=>!CONTEXT.includes(f.split('=')[0])).slice(0,14);
+  const cname = f => f.includes('=') ? fname(f,1) : ({LogIncome:'Monthly income (log)'}[f] || (DIM[f]?DIM[f].l:f.replace(/([a-z])([A-Z])/g,'$1 $2')));
+  mount('r1', Object.assign(base(), { grid:{left:6,right:30,top:6,bottom:6,containLabel:true},
+    xAxis: axis({type:'value'}), yAxis: axis({type:'category', inverse:true, data:co.map(([f])=>cname(f)), axisLabel:{color:css('--fg2'), fontSize:11}}),
+    tooltip:Object.assign(base().tooltip,{formatter:p=>`<b>${p.name}</b><br>Coefficient ${p.value.toFixed(3)}<br>${p.value>0?'Higher value → higher risk':'Higher value → lower risk'} (holding others fixed)`}),
+    series:[{type:'bar', barMaxWidth:14, data:co.map(([f,v])=>({value:v, itemStyle:{color:v>0?css('--div-pos'):css('--div-neg'), borderRadius:v>0?[0,3,3,0]:[3,0,0,3]}})), label:{show:true, position:'right', formatter:p=>p.value.toFixed(2), color:css('--muted'), fontSize:10}}] }), { onClick:()=>{}, aria:'Logistic coefficients' });
+  const gi = R.gbm_importance;
+  mount('r2', Object.assign(base(), { grid:{left:6,right:40,top:6,bottom:6,containLabel:true},
+    xAxis: axis({type:'value'}), yAxis: axis({type:'category', inverse:true, data:gi.map(([f])=>cname(f)), axisLabel:{color:css('--fg2'), fontSize:11}}),
+    tooltip:Object.assign(base().tooltip,{formatter:p=>`<b>${p.name}</b><br>AUC drop when shuffled: ${p.value.toFixed(4)}`}),
+    series:[{type:'bar', barMaxWidth:14, data:gi.map(([,v])=>({value:v, itemStyle:{color:css('--c1'), borderRadius:[0,3,3,0]}})), label:{show:true, position:'right', formatter:p=>p.value.toFixed(3), color:css('--muted'), fontSize:10}}] }), { onClick:()=>{}, aria:'Gradient boosting importance' });
+  const hb = Array.from({length:20},(_,i)=>i*5);
+  mount('r3', Object.assign(base(), { xAxis: axis({type:'category', data:hb.map(b=>b+'%'), name:'Flight-risk score', nameLocation:'middle', nameGap:24}), yAxis: axis({type:'value', name:'People'}),
+    tooltip:Object.assign(base().tooltip,{formatter:p=>`<b>Score ${p.name}–${+p.name.replace('%','')+5}%</b><br>${p.value} current employees`}),
+    series:[{type:'bar', barCategoryGap:'8%', data:hb.map(b=>{ const v=cur.filter(r=>r.FlightRiskScore*100>=b && (r.FlightRiskScore*100<b+5 || b===95)).length; const band=b<15?'Low':b<40?'Medium':'High'; return {value:v, f:{RiskBand:band}, itemStyle:{color: band==='High'?css('--left'):band==='Medium'?mix(css('--left'),css('--stay'),.55):css('--stay'), borderRadius:[3,3,0,0]}}; })}] }), {aria:'Risk score distribution'});
+  document.querySelectorAll('[data-band]').forEach(b=>b.onclick=()=>{ setFilter({RiskBand:b.dataset.band}); update(); });
+  document.getElementById('wn').onchange = e => { S.watchN = +e.target.value; save(); watch(); };
+  function watch(){
+    const top = [...cur].sort((a,b)=>b.FlightRiskScore-a.FlightRiskScore).slice(0,S.watchN);
+    document.getElementById('r4').innerHTML = top.length ? `<div class="tw" style="max-height:520px"><table><thead><tr><th class="ns num">#</th><th class="ns">Emp #</th><th class="ns">Department</th><th class="ns">Role</th><th class="ns num">Level</th><th class="ns num">Risk score</th><th class="ns">Band</th><th class="ns">Top 3 drivers (model)</th><th class="ns">Suggested lever</th></tr></thead><tbody>${
+      top.map((r,i)=>{ const ds=rowDrivers(r); return `<tr><td class="num">${i+1}</td><td>${r.EmployeeNumber}</td><td>${esc(r.Department)}</td><td>${esc(r.JobRole)}</td><td class="num">${r.JobLevel}</td><td class="num"><span class="cellbar" style="width:${r.FlightRiskScore*60}px"></span>${pct(r.FlightRiskScore,0)}</td><td><span class="pill ${r.RiskBand}">${r.RiskBand}</span></td><td style="white-space:normal;min-width:260px">${ds.map(d=>esc(fname(d.f,d.dir))).join(' · ')}</td><td><b>${lever(ds)}</b></td></tr>`; }).join('')}</tbody></table></div>
+      <div class="hint" style="margin-top:6px">Drivers are the features pushing this person’s score above the company average. The lever is the first driver HR can act on (pay, promotion, overtime, travel, manager). If none applies, the lever is a stay interview.</div>` : '<div class="note">No current employees match the filters.</div>';
+  }
+  watch();
+}
+
+function pPlan(P){
+  const m = M(CUR), sim = S.sim;
+  const q1max = ALL.filter(r=>r.IncomeBand==='Q1 (lowest)').reduce((a,r)=>Math.max(a,r.MonthlyIncome),0);
+  P.innerHTML = head(PG(), '<span id="plansw"></span>') + emptyGuard(m) + `
+  <div class="grid" style="margin-top:16px">
+    <section class="card s4"><h3>Scenario levers</h3><div class="sub">Applies to the ${num(m.n)} employees in view</div>
+      <div class="ctls" style="margin-top:8px">
+        ${[['ot','Cut overtime prevalence by','%',100],['pay','Raise pay for bottom income quartile by','%',30],['promo','Promote people waiting 5+ yrs: share of them','%',100],['travel','Move frequent travellers to rare travel','%',100]].map(([k,l,u,mx])=>`<div class="ctl"><label for="s_${k}">${l}</label><output id="o_${k}">${sim[k]}${u}</output><input id="s_${k}" type="range" min="0" max="${mx}" step="5" value="${sim[k]}"></div>`).join('')}
+        <div class="ctl" style="grid-template-columns:minmax(0,1fr) auto"><label for="s_cost">Replacement cost per leaver (% of annual salary)</label><input id="s_cost" class="numin" type="number" min="0" max="300" step="5" value="${sim.cost}"></div>
+        <button class="btn" type="button" id="simreset">Reset levers</button>
+      </div></section>
+    <section class="card s8"><h3>Projected outcome</h3><div class="sub">Expected values from the logistic model. Each lever is applied with the chosen probability to eligible people, and every combination is enumerated per person.</div>
+      <div class="kpis" id="simk" style="margin-block:8px;grid-template-columns:repeat(auto-fit,minmax(118px,1fr))"></div>
+      <div class="chart short" id="simc"></div>
+      <div class="hint">Bars show each lever on its own. Combined effects are slightly smaller than the sum because the levers overlap on the same people.</div></section>
+  </div>
+  <div class="section-label">Cross-functional ownership</div><div id="own"></div>
+  <div class="note" style="margin-top:10px">Read the numbers as an order-of-magnitude guide. The model describes associations in one historical snapshot, so a real intervention may behave differently. Pilot each lever, measure the KPI, and re-fit the model on new data. Pay raises use the Q1 income cutoff of ${money(q1max)} per month.</div>`;
+  const run = () => {
+    const lv = { ot:sim.ot/100, pay:sim.pay/100, payElig:r=>r.IncomeBand==='Q1 (lowest)', promo:sim.promo/100, travel:sim.travel/100, cost:sim.cost/100 };
+    const res = scenario(CUR, lv); const proj = (m.l - res.avoided)/(m.n||1);
+    document.getElementById('simk').innerHTML = kpi('Current attrition', pct(m.rate), `${num(m.l)} leavers`) + kpi('Projected attrition', pct(proj), pp(proj,m.rate), res.avoided>0.05?'good':'') +
+      kpi('Leavers avoided', res.avoided.toFixed(1), `${pct(res.avoided/(m.l||1),0)} fewer`) + kpi('Replacement cost saved', moneyK(res.saved), `at ${sim.cost}% of salary`) + kpi('Annual cost of pay lever', moneyK(res.payCost), res.payCost? `net ${res.saved-res.payCost>=0?'+':'−'}${moneyK(Math.abs(res.saved-res.payCost))}`:'no pay change');
+    const one = k => { const o={ot:0,pay:0,promo:0,travel:0,payElig:lv.payElig,cost:lv.cost}; o[k]=lv[k]; return scenario(CUR,o).avoided; };
+    const parts = [['ot','Overtime'],['pay','Pay (bottom quartile)'],['promo','Promotion'],['travel','Travel']].map(([k,l])=>({l, v:one(k)}));
+    mount('simc', Object.assign(base(), { grid:{left:6,right:44,top:6,bottom:6,containLabel:true}, xAxis: axis({type:'value', name:'Leavers avoided', nameLocation:'middle', nameGap:22}), yAxis: axis({type:'category', inverse:true, data:parts.map(p=>p.l), axisLabel:{color:css('--fg2')}}),
+      tooltip:Object.assign(base().tooltip,{formatter:p=>`<b>${p.name}</b><br>${p.value.toFixed(1)} leavers avoided on its own`}),
+      series:[{type:'bar', barMaxWidth:18, data:parts.map(p=>({value:+p.v.toFixed(2), itemStyle:{color:p.v>=0?css('--good'):css('--bad'), borderRadius:[0,4,4,0]}})), label:{show:true, position:'right', formatter:p=>p.value.toFixed(1), color:css('--fg2'), fontSize:11}}] }), { onClick:()=>{}, aria:'Leavers avoided by lever' });
+    const promoNote = sim.promo ? ' Read the promotion figure with care. In the raw data, people waiting 5+ years leave slightly <i>less</i> often (14.2% vs 16.5%) because they tend to be long-tenured. The model holds tenure fixed, so it credits promotion with more effect than the raw numbers show.' : '';
+    const payNote = sim.pay && res.payCost > res.saved*1.5 ? ' On replacement cost alone, the pay lever costs more than it saves.' : '';
+    document.getElementById('plansw').innerHTML = (sim.ot||sim.pay||sim.promo||sim.travel) ? `This scenario would avoid about <b>${res.avoided.toFixed(0)} of ${num(m.l)}</b> leavers and bring attrition from ${pct(m.rate)} to <b>${pct(proj)}</b>, saving roughly <b>${moneyK(res.saved)}</b> in replacement cost.${payNote}${promoNote}` : `Move a lever to see projected attrition. Overtime is the largest single lever: ${pct(m.ot,0)} of people in view work overtime, and they leave at ${pct(M(CUR.filter(r=>r.OverTime==='Yes')).rate)}.`;
+  };
+  run();
+  ['ot','pay','promo','travel'].forEach(k=>{ const i=document.getElementById('s_'+k); i.oninput=()=>{ sim[k]=+i.value; document.getElementById('o_'+k).textContent=sim[k]+'%'; disposeOne('simc'); run(); save(); }; });
+  document.getElementById('s_cost').oninput = e => { sim.cost = Math.max(0, +e.target.value||0); disposeOne('simc'); run(); save(); };
+  document.getElementById('simreset').onclick = () => { Object.assign(sim,{ot:0,pay:0,promo:0,travel:0}); update(); };
+  // ownership
+  const otR = M(CUR.filter(r=>r.OverTime==='Yes')).rate;
+  const rows = [
+    ['Overtime & workload','Ops + Department heads','Cap recurring overtime, rebalance staffing in Sales and Lab roles, track hours monthly', `Overtime share: <b>${pct(m.ot,0)}</b> · OT attrition ${pct(otR)}`],
+    ['Below-market pay at entry levels','Comp & Benefits','Pay review for Level 1 and compa-ratio < 0.85; extend stock options to level-0 holders', `Underpaid (<0.85): <b>${num(CUR.filter(r=>r.CompaRatio<0.85).length)}</b> · no stock options ${pct(CUR.filter(r=>r.StockOptionLevel===0).length/(m.n||1),0)}`],
+    ['Early-tenure exits (0–2 yrs)','L&D + HRBPs','Structured 90-day and 12-month onboarding, buddy programme, stay interviews at 6 and 18 months', `First-2-yr attrition: <b>${pct(M(CUR.filter(r=>r.YearsAtCompany<=2)).rate)}</b>`],
+    ['Manager transitions','Department heads + HRBPs','Handover check-ins when a manager changes; manager training on first-year 1:1s', `New-manager attrition: <b>${pct(M(CUR.filter(r=>r.ManagerChangeRecent===1)).rate)}</b>`],
+    ['Frequent travel','Ops + Department heads','Rotate travel load, offer travel stipends, limit consecutive trips', `Frequent travellers: <b>${pct(CUR.filter(r=>r.BusinessTravel==='Travel_Frequently').length/(m.n||1),0)}</b>`],
+    ['Low satisfaction & engagement','HRBPs + People Ops','Pulse survey follow-up for teams with Low environment or job satisfaction', `Avg engagement: <b>${m.eng.toFixed(0)}</b> / 100`],
+    ['Career growth','L&D + Comp','Transparent level criteria; clear promotion path for Sales Reps and Lab Technicians', `Avg yrs since promotion: <b>${m.yslp.toFixed(1)}</b>`],
+  ];
+  document.getElementById('own').innerHTML = `<div class="tw"><table><thead><tr><th class="ns">Driver</th><th class="ns">Owning function</th><th class="ns">Recommended action</th><th class="ns">KPI to track (live, current view)</th></tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td style="white-space:${i===2?'normal':'nowrap'};${i===2?'min-width:280px':''}">${i===0?'<b>'+c+'</b>':c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+function disposeOne(id){ const i = CHARTS.findIndex(x=>x.c.getDom().id===id); if (i>=0){ CHARTS[i].ro.disconnect(); CHARTS[i].c.dispose(); CHARTS.splice(i,1); } }
+
+function pData(P){
+  const dq = D.report.data_quality || {};
+  P.innerHTML = head(PG(), `All checks pass: <b>${num(dq.rows||1470)}</b> rows, no nulls, no duplicate employees, and <b>${dq.leavers||237} leavers (${pct(BASE_RATE)})</b>, which reconciles on every page when no filters are set.`) + `
+  <div class="kpis">${kpi('Rows × source columns', `${num(dq.rows||1470)} × ${dq.cols||35}`, 'one row per employee')}${kpi('Nulls', dq.nulls??0, 'across all columns')}${kpi('Duplicate rows / IDs', `${dq.duplicate_rows??0} / ${dq.duplicate_employee_numbers??0}`, 'EmployeeNumber is unique')}${kpi('Constant columns dropped', Object.keys(dq.dropped_constant||{}).length, Object.entries(dq.dropped_constant||{}).map(([k,v])=>k+'='+v).join(', '))}${kpi('Header BOM', dq.bom_stripped?'Stripped':'None found', 'first column reads “Age”')}${kpi('Reconciliation', `${M(ALL).l} / ${num(ALL.length)}`, pct(M(ALL).rate,2)+' attrition')}</div>
+  <div class="grid">
+  <section class="card s12"><h3>Metric dictionary</h3><div class="sub">Every measure is defined once (function <code>M()</code> in this page) and reused by every chart and KPI.</div>
+  <dl class="dict">${DICT.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></section>
+  <section class="card s12"><h3>Method notes</h3><div class="note" style="background:none;padding:0">
+  <p><b>Model.</b> A logistic regression (L2, C=0.5) on standardised numeric features plus one-hot travel, overtime, department, role and education field. Trained on a stratified 80/20 split. A gradient-boosted tree (class-weighted) is the comparison model. Class imbalance is handled by choosing the F1-optimal threshold for the logistic model and by sample weights for the boosted tree. Flight-risk scores are 5-fold out-of-fold predictions. The simulators use the logistic model fitted on all rows.</p>
+  <p><b>Fairness.</b> Gender, age and marital status are excluded from the risk model and shown only descriptively. Groups under ${MIN_N} people are hatched or greyed and flagged in tooltips. HR has only 63 people, so most HR sub-cells fall below that line.</p>
+  <p><b>Limits.</b> This is a single synthetic snapshot with no dates, so “retention curves” treat current tenure as time-to-event. Drivers are associations. Currency units follow the source data.</p></div></section></div>`;
+}
+const DICT = [
+ ['Headcount','<code>COUNT(employees)</code> in the current filter context'], ['Leavers','<code>SUM(AttritionFlag)</code>'], ['Attrition rate %','Leavers ÷ Headcount'],
+ ['Retention rate %','1 − Attrition rate'], ['Avg monthly income','<code>AVG(MonthlyIncome)</code>'], ['Avg tenure','<code>AVG(YearsAtCompany)</code>'],
+ ['Avg engagement index','<code>AVG(EngagementIndex)</code>'], ['% overtime','Share with <code>OverTime = Yes</code>'],
+ ['Lift vs company','Segment attrition rate ÷ 16.1% (company rate). 1.0× = same as company.'], ['Leaver share','Segment leavers ÷ all 237 leavers'],
+ ['AttritionFlag','1 if <code>Attrition = Yes</code>, else 0'], ['AgeBand','18–25, 26–35, 36–45, 46–55, 56+'], ['TenureBand','YearsAtCompany: <1, 1–2, 3–5, 6–10, 10+'],
+ ['IncomeBand','MonthlyIncome quartiles across all 1,470 employees (Q1 lowest)'], ['DistanceBand','DistanceFromHome: ≤5, 6–15, 16+ km'],
+ ['EngagementIndex','Mean of Environment, Job, Relationship satisfaction, WorkLifeBalance and JobInvolvement (each 1–4), rescaled as (mean − 1) ÷ 3 × 100'],
+ ['PromotionStagnation','YearsSinceLastPromotion ≥ 5'], ['RoleStagnation','YearsInCurrentRole ÷ YearsAtCompany (0 when tenure is 0)'],
+ ['CompaRatio','MonthlyIncome ÷ median MonthlyIncome for the same JobRole and JobLevel. Below 0.85 = underpaid for level.'],
+ ['JobHopperFlag','NumCompaniesWorked ≥ 5'], ['ManagerChangeRecent','YearsWithCurrManager ≤ 1'],
+ ['FlightRiskScore','Out-of-fold predicted probability of leaving from the logistic model'], ['RiskBand','Low < 15%, Medium 15–40%, High ≥ 40% FlightRiskScore'],
+ ['Small-n flag','Any segment with fewer than 20 employees: hatched/grey, flagged in tooltips, excluded from driver rankings'],
+ ['Leavers avoided (simulator)','Σ over people in view of (baseline model probability − scenario probability)'],
+ ['Replacement cost saved','Σ (probability reduction × MonthlyIncome × 12 × replacement-cost %). Default 50% of annual salary.'],
+];
+
+/* ============================================================ explain segment */
+function explain(){
+  const md = document.getElementById('modal');
+  if (!active().length){ md.innerHTML = `<div class="modal-bg"><div class="modal" role="dialog" aria-modal="true" aria-label="Explain this segment"><h2>Explain this segment</h2><p>Select a segment first. Click any bar, cell or bubble, or pick filters in the bar above, then press <b>Explain this segment</b> again.</p><div><button class="btn primary" type="button" data-close>Close</button></div></div></div>`; md.hidden=false; md.querySelector('[data-close]').focus(); bindClose(); return; }
+  const seg = ALL.filter(r=>pass(r)), rest = ALL.filter(r=>!pass(r)); const ms = M(seg), mr = M(rest);
+  const fdims = active();
+  const over = CANDS.filter(([d])=>!fdims.includes(d)).map(([d,v]) => { const a=seg.filter(r=>String(r[d])===String(v)).length/(seg.length||1), b=rest.filter(r=>String(r[d])===String(v)).length/(rest.length||1); return {d,v,a,b,ratio:b?a/b:0}; })
+    .filter(x=>x.a>=0.1 && x.ratio>1.05).sort((x,y)=>y.ratio-x.ratio).slice(0,3);
+  const drv = FEATS.filter(f=>!CONTEXT.includes(f.split('=')[0])).map(f => { const zs = seg.reduce((a,r)=>a+r._z[f],0)/(seg.length||1); return {f, c:MD.coef[f]*(zs-ZMEAN[f]), dir:zs-ZMEAN[f]}; }).filter(x=>x.c>0).sort((a,b)=>b.c-a.c).slice(0,3);
+  md.innerHTML = `<div class="modal-bg"><div class="modal" role="dialog" aria-modal="true" aria-label="Explain this segment">
+    <div class="eyebrow">Explain this segment</div><h2>${esc(fdims.map(d=>`${DIM[d]?DIM[d].l:d}: ${S.f[d].map(v=>lab(d,isNaN(v)||['RiskBand','AgeBand'].includes(d)?v:+v)).join(' / ')}`).join(' · '))}${S.attr!=='all'?' · '+S.attr:''}</h2>
+    <div class="callout"><div class="k"><div class="l">Headcount</div><div class="v">${num(ms.n)}</div><div class="l">${ms.small?'small group, read with care':pct(ms.n/1470,0)+' of company'}</div></div>
+      <div class="k"><div class="l">Attrition rate</div><div class="v">${pct(ms.rate)}</div><div class="l">rest of company ${pct(mr.rate)}</div></div>
+      <div class="k"><div class="l">Lift vs company</div><div class="v">${ms.lift.toFixed(2)}×</div><div class="l">${num(ms.l)} leavers (${pct(ms.share,0)} of all)</div></div></div>
+    <h4>Over-represented here vs the rest of the company</h4>
+    ${over.length?`<ol>${over.map(x=>`<li><b>${esc(DIM[x.d].l)}: ${esc(lab(x.d,x.v))}</b>: ${pct(x.a,0)} of this segment vs ${pct(x.b,0)} elsewhere (${x.ratio.toFixed(1)}×)</li>`).join('')}</ol>`:'<p class="hint">No attribute is notably over-represented.</p>'}
+    <h4>Model drivers pushing this segment’s risk up</h4>
+    ${drv.length?`<ol>${drv.map(x=>`<li><b>${esc(fname(x.f,x.dir))}</b> <span class="hint">(+${x.c.toFixed(2)} on the log-odds scale vs company average)</span></li>`).join('')}</ol>`:'<p class="hint">The model sees this segment as no riskier than average.</p>'}
+    <p class="hint">Associations, not causes. ${ms.small?'This group has fewer than 20 people, so the rate is unstable.':''}</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" type="button" data-close>Close</button><button class="btn" type="button" data-goto="risk">See watch list for this segment</button></div></div></div>`;
+  md.hidden=false; md.querySelector('[data-close]').focus(); bindClose();
+  md.querySelector('[data-goto]').onclick = () => { closeModal(); go('risk'); };
+}
+function bindClose(){ const md=document.getElementById('modal'); md.querySelector('[data-close]').onclick=closeModal; md.querySelector('.modal-bg').onclick=e=>{ if(e.target.classList.contains('modal-bg')) closeModal(); }; }
+function closeModal(){ const md=document.getElementById('modal'); md.hidden=true; md.innerHTML=''; }
+
+/* ============================================================ shell */
+const PG = () => PAGES.find(p=>p.id===S.page);
+function renderNav(){
+  document.getElementById('nav').innerHTML = PAGES.map(p=>`<button type="button" data-go="${p.id}" ${p.id===S.page?'aria-current="page"':''}><span class="n">${p.num||'·'}</span><span>${p.t}</span><small>${p.aud}</small></button>`).join('');
+}
+document.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g){ e.preventDefault(); go(g.dataset.go); } });
+function go(id){ S.page = id; try { history.replaceState(null,'','#'+id); } catch(e){} update(); window.scrollTo({top:0}); }
+function update(o={}){
+  CUR = ALL.filter(r=>pass(r));
+  disposeCharts(); renderNav(); renderFilters();
+  if (o.keepOpen){ const d=document.querySelector(`details.fd[data-d="${o.keepOpen}"]`); if (d) d.open=true; }
+  const P = document.getElementById('page'); PG().r(P); save();
+}
+function applyTheme(){ const r=document.documentElement; if (S.theme==='system') r.removeAttribute('data-theme'); else r.setAttribute('data-theme', S.theme); document.getElementById('themeBtn').textContent = 'Theme: '+S.theme; }
+document.getElementById('themeBtn').onclick = () => { S.theme = {system:'light', light:'dark', dark:'system'}[S.theme]; applyTheme(); update(); };
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (S.theme==='system') update(); });
+const h = (location.hash||'').slice(1); if (PAGES.some(p=>p.id===h)) S.page = h;
+if (!PAGES.some(p=>p.id===S.page)) S.page='overview';
+applyTheme(); update();
+</script>

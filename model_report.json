@@ -1,0 +1,248 @@
+{
+  "data_quality": {
+    "rows": 1470,
+    "cols": 35,
+    "bom_stripped": true,
+    "nulls": 0,
+    "duplicate_rows": 0,
+    "duplicate_employee_numbers": 0,
+    "dtypes": {
+      "int64": 26,
+      "object": 9
+    },
+    "dropped_constant": {
+      "EmployeeCount": "1",
+      "Over18": "Y",
+      "StandardHours": "80"
+    },
+    "leavers": 237
+  },
+  "n_train": 1176,
+  "n_test": 294,
+  "logistic": {
+    "auc": 0.804,
+    "threshold": 0.26,
+    "precision": 0.509,
+    "recall": 0.617,
+    "f1": 0.558,
+    "confusion": {
+      "tn": 219,
+      "fp": 28,
+      "fn": 18,
+      "tp": 29
+    }
+  },
+  "gbm": {
+    "auc": 0.8,
+    "threshold": 0.5,
+    "precision": 0.455,
+    "recall": 0.532,
+    "f1": 0.49,
+    "confusion": {
+      "tn": 217,
+      "fp": 30,
+      "fn": 22,
+      "tp": 25
+    }
+  },
+  "gbm_importance": [
+    [
+      "OverTime=Yes",
+      0.0991
+    ],
+    [
+      "StockOptionLevel",
+      0.0405
+    ],
+    [
+      "JobSatisfaction",
+      0.0255
+    ],
+    [
+      "YearsSinceLastPromotion",
+      0.0201
+    ],
+    [
+      "RelationshipSatisfaction",
+      0.0177
+    ],
+    [
+      "TotalWorkingYears",
+      0.0116
+    ],
+    [
+      "BusinessTravel=Travel_Frequently",
+      0.0112
+    ],
+    [
+      "EnvironmentSatisfaction",
+      0.0107
+    ],
+    [
+      "JobInvolvement",
+      0.0097
+    ],
+    [
+      "LogIncome",
+      0.0093
+    ],
+    [
+      "JobLevel",
+      0.0081
+    ],
+    [
+      "TrainingTimesLastYear",
+      0.008
+    ]
+  ],
+  "logistic_coefficients": [
+    [
+      "OverTime=Yes",
+      1.754
+    ],
+    [
+      "BusinessTravel=Travel_Frequently",
+      1.311
+    ],
+    [
+      "LogIncome",
+      -0.926
+    ],
+    [
+      "EducationField=Technical Degree",
+      0.743
+    ],
+    [
+      "TotalWorkingYears",
+      -0.556
+    ],
+    [
+      "BusinessTravel=Travel_Rarely",
+      0.532
+    ],
+    [
+      "JobRole=Research Director",
+      -0.513
+    ],
+    [
+      "JobRole=Laboratory Technician",
+      0.51
+    ],
+    [
+      "StockOptionLevel",
+      -0.492
+    ],
+    [
+      "YearsSinceLastPromotion",
+      0.486
+    ],
+    [
+      "JobRole=Sales Representative",
+      0.473
+    ],
+    [
+      "JobLevel",
+      0.469
+    ],
+    [
+      "EnvironmentSatisfaction",
+      -0.439
+    ],
+    [
+      "YearsAtCompany",
+      0.427
+    ],
+    [
+      "NumCompaniesWorked",
+      0.422
+    ],
+    [
+      "JobSatisfaction",
+      -0.406
+    ],
+    [
+      "YearsInCurrentRole",
+      -0.405
+    ],
+    [
+      "JobInvolvement",
+      -0.386
+    ],
+    [
+      "Department=Sales",
+      0.385
+    ],
+    [
+      "YearsWithCurrManager",
+      -0.374
+    ],
+    [
+      "EducationField=Human Resources",
+      0.363
+    ],
+    [
+      "EducationField=Marketing",
+      0.348
+    ],
+    [
+      "DistanceFromHome",
+      0.336
+    ],
+    [
+      "JobRole=Research Scientist",
+      -0.332
+    ],
+    [
+      "JobRole=Healthcare Representative",
+      -0.294
+    ],
+    [
+      "RelationshipSatisfaction",
+      -0.266
+    ],
+    [
+      "JobRole=Human Resources",
+      0.266
+    ],
+    [
+      "TrainingTimesLastYear",
+      -0.236
+    ],
+    [
+      "WorkLifeBalance",
+      -0.209
+    ],
+    [
+      "JobRole=Sales Executive",
+      0.182
+    ],
+    [
+      "JobRole=Manufacturing Director",
+      -0.166
+    ],
+    [
+      "EducationField=Other",
+      -0.154
+    ],
+    [
+      "EducationField=Medical",
+      -0.118
+    ],
+    [
+      "CompaRatio",
+      0.101
+    ],
+    [
+      "PercentSalaryHike",
+      -0.071
+    ],
+    [
+      "Department=Human Resources",
+      0.063
+    ],
+    [
+      "Education",
+      -0.008
+    ]
+  ]
+}
