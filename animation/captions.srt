@@ -1,0 +1,964 @@
+1
+00:00:00,300 --> 00:00:01,400
+1,470 employees.
+
+2
+00:00:01,400 --> 00:00:03,600
+237 of them left.
+
+3
+00:00:03,600 --> 00:00:13,500
+That is 16.1 percent, and this dashed line marks it on every chart you are about to see.
+
+4
+00:00:13,500 --> 00:00:15,700
+Welcome to Attrition Atlas.
+
+5
+00:00:16,300 --> 00:00:19,791
+The data is the IBM HR Analytics sample.
+
+6
+00:00:19,791 --> 00:00:25,027
+It is fictional and captured as a single snapshot with no dates.
+
+7
+00:00:25,027 --> 00:00:30,700
+Three columns held the same value in every row, so they were dropped.
+
+8
+00:00:31,300 --> 00:00:36,973
+The left rail lists nine pages: eight numbered pages plus Data and definitions.
+
+9
+00:00:36,973 --> 00:00:41,336
+Under each name is the audience it was built for.
+
+10
+00:00:41,336 --> 00:00:45,700
+Every page also has a link back to the overview.
+
+11
+00:00:46,300 --> 00:00:50,900
+A filter bar sticks to the top of every page.
+
+12
+00:00:50,900 --> 00:00:55,040
+It holds ten filters, from department to risk band.
+
+13
+00:00:55,040 --> 00:01:00,100
+Each option shows how many people it would leave in view.
+
+14
+00:01:00,100 --> 00:01:04,700
+The status toggle switches between all employees, stayers and leavers.
+
+15
+00:01:05,300 --> 00:01:13,956
+Below the bar, a breadcrumb lists every active filter, with a live count of people and leavers in view.
+
+16
+00:01:13,956 --> 00:01:21,700
+Click the cross on a chip to remove one filter, or press Reset all to start fresh.
+
+17
+00:01:22,300 --> 00:01:25,180
+Every page reads the same way.
+
+18
+00:01:25,180 --> 00:01:31,420
+A So what line gives the headline and rewrites itself when you filter.
+
+19
+00:01:31,420 --> 00:01:36,700
+Then the KPI strip, then diagnostic charts, then a detail table.
+
+20
+00:01:37,300 --> 00:01:40,475
+Four interactions run the whole dashboard.
+
+21
+00:01:40,475 --> 00:01:46,825
+Hover a mark for a tooltip with headcount, leavers, rate and lift.
+
+22
+00:01:46,825 --> 00:01:53,175
+Click it to filter every page, and click again to remove it.
+
+23
+00:01:53,175 --> 00:01:57,408
+Hold Control or Command to add more values.
+
+24
+00:01:57,408 --> 00:02:02,700
+Right-click to drill into any other page with your selection.
+
+25
+00:02:03,300 --> 00:02:16,960
+With a selection set, Explain this segment shows its size, rate and lift, the three traits most over-represented compared with everyone else, and the model drivers pushing its risk up.
+
+26
+00:02:16,960 --> 00:02:20,602
+The theme button cycles system, light and dark.
+
+27
+00:02:20,602 --> 00:02:24,700
+And the dashboard remembers your view in your browser.
+
+28
+00:02:25,300 --> 00:02:30,347
+Red means people who left, blue grey means people who stayed.
+
+29
+00:02:30,347 --> 00:02:33,100
+A warm ramp shows attrition rate.
+
+30
+00:02:33,100 --> 00:02:44,112
+Lift is a group's rate divided by 16.1 percent, so two times means twice the company rate, on a scale from blue to red.
+
+31
+00:02:44,112 --> 00:02:47,324
+Hatched grey marks groups under twenty people.
+
+32
+00:02:47,324 --> 00:02:48,700
+Never compare them.
+
+33
+00:02:49,300 --> 00:02:53,247
+Page one, the executive overview, answers one question.
+
+34
+00:02:53,247 --> 00:02:56,700
+How big is the problem, and where?
+
+35
+00:02:57,300 --> 00:03:02,947
+The headline names the hot spots: Sales Representatives and first-year staff.
+
+36
+00:03:02,947 --> 00:03:09,107
+With a filter set, each card compares the view with the company.
+
+37
+00:03:09,107 --> 00:03:12,700
+Sales reads 20.6 percent, 4.5 points above.
+
+38
+00:03:13,300 --> 00:03:19,986
+By department, Sales runs highest at 20.6 percent, and R and D lowest.
+
+39
+00:03:19,986 --> 00:03:27,700
+HR has only 63 people, so most of its sub-groups fall under the small-group line.
+
+40
+00:03:28,300 --> 00:03:33,454
+By role, the bars sort themselves from high to low.
+
+41
+00:03:33,454 --> 00:03:36,031
+Sales Representatives lose 39.8 percent.
+
+42
+00:03:36,031 --> 00:03:38,092
+Research Directors lose 2.5.
+
+43
+00:03:38,092 --> 00:03:41,700
+Junior, lower-paid roles sit at the top.
+
+44
+00:03:42,300 --> 00:03:49,392
+Top five risk signals ranks single traits by lift, using only groups of twenty or more.
+
+45
+00:03:49,392 --> 00:03:53,824
+Sales Representatives lead, then first-year tenure and the youngest staff.
+
+46
+00:03:53,824 --> 00:03:55,597
+Click one to filter.
+
+47
+00:03:55,597 --> 00:03:58,700
+They overlap, so never add the lifts.
+
+48
+00:03:59,300 --> 00:04:02,846
+The donut shows each department's share of leavers.
+
+49
+00:04:02,846 --> 00:04:10,381
+R and D has most of them, yet the lowest rate, because it is the largest department.
+
+50
+00:04:10,381 --> 00:04:13,041
+Rate shows where it is acute.
+
+51
+00:04:13,041 --> 00:04:15,700
+Share shows where the volume is.
+
+52
+00:04:16,300 --> 00:04:19,520
+The heatmap crosses department with job level.
+
+53
+00:04:19,520 --> 00:04:24,120
+Sales level one is the hottest cell at 42.1 percent.
+
+54
+00:04:24,120 --> 00:04:28,260
+Small cells show their headcount instead of a rate.
+
+55
+00:04:28,260 --> 00:04:34,700
+Click a cell and the dashboard jumps to page two, with both filters set.
+
+56
+00:04:35,300 --> 00:04:39,463
+Page two, organization and roles, is for department heads.
+
+57
+00:04:39,463 --> 00:04:42,700
+Which roles and levels are losing people?
+
+58
+00:04:43,300 --> 00:04:50,017
+The headline contrasts Sales Representatives at 39.8 percent with Research Directors at 2.5.
+
+59
+00:04:50,017 --> 00:04:55,700
+The KPI strip adds pay, overtime share and years since promotion.
+
+60
+00:04:56,300 --> 00:04:59,403
+The sunburst nests department, role and level.
+
+61
+00:04:59,403 --> 00:05:02,949
+Size is headcount and colour is attrition rate.
+
+62
+00:05:02,949 --> 00:05:08,711
+Dark outer slices under Sales and the labs are the level one pockets.
+
+63
+00:05:08,711 --> 00:05:12,700
+Clicking a segment applies its whole path as filters.
+
+64
+00:05:13,300 --> 00:05:16,355
+Pay against attrition, one bubble per role.
+
+65
+00:05:16,355 --> 00:05:22,900
+The lowest-paid roles sit top left with the highest attrition, and managers sit bottom right.
+
+66
+00:05:22,900 --> 00:05:25,955
+But pay, level and role move together.
+
+67
+00:05:25,955 --> 00:05:27,700
+Page four untangles them.
+
+68
+00:05:28,300 --> 00:05:32,291
+The role scorecard puts every measure side by side.
+
+69
+00:05:32,291 --> 00:05:38,500
+Attrition is shaded on the warm ramp, lift on the blue to red scale.
+
+70
+00:05:38,500 --> 00:05:42,935
+Click a header to sort and a row to filter.
+
+71
+00:05:42,935 --> 00:05:48,700
+Research Scientists work the most overtime yet sit exactly at the company rate.
+
+72
+00:05:49,300 --> 00:05:55,825
+The employee grid lists everyone in view, highest risk first, fifty rows at a time.
+
+73
+00:05:55,825 --> 00:06:01,915
+Filter a role here and page seven's watch list narrows to the same people.
+
+74
+00:06:01,915 --> 00:06:06,700
+Decision: target retention by role, not with one programme for all.
+
+75
+00:06:07,300 --> 00:06:11,925
+Page three, workforce demographics, is for DEI and HR partners.
+
+76
+00:06:11,925 --> 00:06:14,700
+Do our programmes reach everyone fairly?
+
+77
+00:06:15,300 --> 00:06:21,178
+The youngest and the single employees leave far more often than everyone else.
+
+78
+00:06:21,178 --> 00:06:25,700
+The headline itself says: treat these as context, not cause.
+
+79
+00:06:26,300 --> 00:06:34,500
+The age pyramid puts women on the left and men on the right, split into stayed and left.
+
+80
+00:06:34,500 --> 00:06:37,233
+Most people are in their thirties.
+
+81
+00:06:37,233 --> 00:06:42,700
+The red share is largest in the youngest bins, for both genders.
+
+82
+00:06:43,300 --> 00:06:46,995
+Young and single together leave at 47.6 percent.
+
+83
+00:06:46,995 --> 00:06:53,462
+But most young staff are at job level one, and a third work overtime.
+
+84
+00:06:53,462 --> 00:06:59,467
+So act on level, pay and workload, never on age or marital status.
+
+85
+00:06:59,467 --> 00:07:02,700
+Both stay out of the risk model.
+
+86
+00:07:03,300 --> 00:07:07,945
+Five small multiples share one scale, so they compare directly.
+
+87
+00:07:07,945 --> 00:07:12,126
+Age, marital status, gender, education level and education field.
+
+88
+00:07:12,126 --> 00:07:17,700
+Watch the small groups: the HR education field has only 27 people.
+
+89
+00:07:18,300 --> 00:07:31,324
+Commute crossed with travel shows risk rising along both axes, from 3.2 percent for non-travellers who live close, to 30.3 percent for frequent travellers with long commutes.
+
+90
+00:07:31,324 --> 00:07:34,700
+Decision: check that programmes reach every group.
+
+91
+00:07:35,300 --> 00:07:37,767
+Page four, compensation and rewards.
+
+92
+00:07:37,767 --> 00:07:42,700
+How much does pay matter once level is accounted for?
+
+93
+00:07:43,300 --> 00:07:49,307
+The lowest-paid quarter leaves at nearly three times the rate of the highest.
+
+94
+00:07:49,307 --> 00:07:56,700
+People paid well below their role and level median leave only a little more than average.
+
+95
+00:07:57,300 --> 00:07:59,036
+Here is the reveal.
+
+96
+00:07:59,036 --> 00:08:05,981
+Within each level, the box for leavers sits almost on top of the box for stayers.
+
+97
+00:08:05,981 --> 00:08:09,887
+At level two the medians are within ten dollars.
+
+98
+00:08:09,887 --> 00:08:13,794
+The big pay gap is mostly a level effect.
+
+99
+00:08:13,794 --> 00:08:17,700
+Levels four and five have only five leavers each.
+
+100
+00:08:18,300 --> 00:08:21,122
+Attrition falls with each income quartile.
+
+101
+00:08:21,122 --> 00:08:27,235
+People with no stock options, nearly half of staff, leave at 24.4 percent.
+
+102
+00:08:27,235 --> 00:08:35,700
+And the size of the last raise shows no clear trend, so it is not a useful lever.
+
+103
+00:08:36,300 --> 00:08:42,414
+Compa-ratio is pay divided by the median for the same role and level.
+
+104
+00:08:42,414 --> 00:08:50,408
+Below 0.85 counts as underpaid for level, and that group leaves only a few points more often.
+
+105
+00:08:50,408 --> 00:08:53,700
+Click a dot to filter its band.
+
+106
+00:08:54,300 --> 00:08:59,164
+The pay what-if raises everyone below a compa-ratio threshold.
+
+107
+00:08:59,164 --> 00:09:09,432
+Slide the raise up, and leavers avoided creeps from 1.7 to 8.4 while the cost climbs past 3.9 million.
+
+108
+00:09:09,432 --> 00:09:16,457
+At the defaults, 3.2 leavers for 1.33 million: five cents back per dollar.
+
+109
+00:09:16,457 --> 00:09:19,700
+Do it for fairness, not payback.
+
+110
+00:09:20,300 --> 00:09:23,043
+Page five, career, tenure and growth.
+
+111
+00:09:23,043 --> 00:09:26,700
+When in the employee lifecycle do people leave?
+
+112
+00:09:27,300 --> 00:09:36,162
+29.8 percent of people in their first two years have left, against 12 percent after that.
+
+113
+00:09:36,162 --> 00:09:41,700
+That early cliff accounts for 43 percent of all leavers.
+
+114
+00:09:42,300 --> 00:09:52,887
+By tenure band, more than a third of first-year staff have left, and 28.9 percent of those in years one to two.
+
+115
+00:09:52,887 --> 00:09:57,700
+After that the rate drops by half, then keeps falling.
+
+116
+00:09:58,300 --> 00:10:00,458
+Three career flags show lift.
+
+117
+00:10:00,458 --> 00:10:05,205
+Job hoppers and a recent manager change sit above the company.
+
+118
+00:10:05,205 --> 00:10:12,542
+Promotion stagnation is the surprise, below it, because people waiting five years are long-tenured, and tenure protects.
+
+119
+00:10:12,542 --> 00:10:14,700
+Click a tile to filter.
+
+120
+00:10:15,300 --> 00:10:17,929
+Two lines share one scale.
+
+121
+00:10:17,929 --> 00:10:26,866
+Years with the current manager spikes at year zero, 32.3 percent, then settles between 9 and 15.
+
+122
+00:10:26,866 --> 00:10:31,071
+Years since promotion wanders with no clean pattern.
+
+123
+00:10:31,071 --> 00:10:33,700
+Hollow points are small groups.
+
+124
+00:10:34,300 --> 00:10:38,134
+The retention curve is a Kaplan Meier estimate.
+
+125
+00:10:38,134 --> 00:10:41,009
+Each exit steps the curve down.
+
+126
+00:10:41,009 --> 00:10:48,198
+People still employed count up to their current tenure, then drop out without a step.
+
+127
+00:10:48,198 --> 00:10:54,428
+After ten years, R and D keeps 84 percent, HR 79, Sales 77.6.
+
+128
+00:10:54,428 --> 00:10:59,700
+With no dates, read it as a shape, not a forecast.
+
+129
+00:11:00,300 --> 00:11:02,675
+Training last year is noisy.
+
+130
+00:11:02,675 --> 00:11:06,475
+Only zero trainings stands out, at 27.8 percent.
+
+131
+00:11:06,475 --> 00:11:11,700
+Decision: invest in onboarding and the first year with a manager.
+
+132
+00:11:12,300 --> 00:11:14,762
+Page six, engagement and workload.
+
+133
+00:11:14,762 --> 00:11:18,700
+How do workload and well-being relate to leaving?
+
+134
+00:11:19,300 --> 00:11:29,092
+People working overtime leave at 30.5 percent, nearly three times the 10.4 percent of those who don't.
+
+135
+00:11:29,092 --> 00:11:33,700
+Leavers' engagement averages 51, against 59 for stayers.
+
+136
+00:11:34,300 --> 00:11:43,245
+Crossing overtime with work-life balance, every overtime cell is higher than every no-overtime cell, peaking at 45.5 percent.
+
+137
+00:11:43,245 --> 00:11:50,700
+Even those rating their balance best still leave at 33 percent when they work overtime.
+
+138
+00:11:51,300 --> 00:11:53,367
+Travel and overtime stack.
+
+139
+00:11:53,367 --> 00:11:56,983
+Non-travellers without overtime leave at 4.3 percent.
+
+140
+00:11:56,983 --> 00:12:03,700
+Frequent travellers who work overtime leave at 41.9, about ten times as often.
+
+141
+00:12:04,300 --> 00:12:08,773
+The satisfaction profile centres each survey item on neutral.
+
+142
+00:12:08,773 --> 00:12:10,264
+Leavers lean left.
+
+143
+00:12:10,264 --> 00:12:16,724
+30.4 percent of leavers rate their environment low, against 17.2 percent of stayers.
+
+144
+00:12:16,724 --> 00:12:20,700
+Job satisfaction and involvement show the same tilt.
+
+145
+00:12:21,300 --> 00:12:27,943
+The engagement histogram shows leavers shifted lower, three times as likely to score under forty.
+
+146
+00:12:27,943 --> 00:12:33,700
+But the two overlap heavily, so engagement alone won't pick out who leaves.
+
+147
+00:12:34,300 --> 00:12:36,786
+Are we losing top performers?
+
+148
+00:12:36,786 --> 00:12:41,260
+Outstanding staff leave at 16.4 percent, Excellent at 16.1.
+
+149
+00:12:41,260 --> 00:12:42,254
+So no.
+
+150
+00:12:42,254 --> 00:12:48,717
+But only two ratings exist in the data, which makes this weak evidence.
+
+151
+00:12:48,717 --> 00:12:51,700
+Decision: control workload before adding perks.
+
+152
+00:12:52,300 --> 00:12:54,912
+Page seven, drivers and flight risk.
+
+153
+00:12:54,912 --> 00:12:59,700
+Which factors move the odds, and who warrants a conversation first?
+
+154
+00:13:00,300 --> 00:13:01,609
+First, the banner.
+
+155
+00:13:01,609 --> 00:13:05,100
+This is decision support, not an automated decision.
+
+156
+00:13:05,100 --> 00:13:11,645
+Use a score to start a stay conversation, never to decide pay, promotion or exit.
+
+157
+00:13:11,645 --> 00:13:14,700
+Gender, age and marital status are excluded.
+
+158
+00:13:15,300 --> 00:13:17,626
+How good is the model?
+
+159
+00:13:17,626 --> 00:13:21,348
+Pick one leaver and one stayer at random.
+
+160
+00:13:21,348 --> 00:13:27,861
+The model gives the leaver the higher score about 80 percent of the time.
+
+161
+00:13:27,861 --> 00:13:31,583
+That is the AUC, measured on held-out people.
+
+162
+00:13:31,583 --> 00:13:33,443
+Half would be guessing.
+
+163
+00:13:33,443 --> 00:13:36,700
+A more flexible model does no better.
+
+164
+00:13:37,300 --> 00:13:41,919
+At its chosen threshold, the model flags 57 test employees.
+
+165
+00:13:41,919 --> 00:13:45,614
+About half of them left: that is precision.
+
+166
+00:13:45,614 --> 00:13:51,157
+Of everyone who left, it caught six in ten: that is recall.
+
+167
+00:13:51,157 --> 00:13:56,700
+A higher cut-off would flag too few, because so few people leave.
+
+168
+00:13:57,300 --> 00:14:04,425
+The confusion matrix puts it together: leavers caught and missed, false alarms, and correct all-clears.
+
+169
+00:14:04,425 --> 00:14:08,700
+The logistic model's F1 score beats the boosted tree's.
+
+170
+00:14:09,300 --> 00:14:11,113
+Left, the logistic coefficients.
+
+171
+00:14:11,113 --> 00:14:13,833
+Red raises risk, blue lowers it.
+
+172
+00:14:13,833 --> 00:14:17,913
+Overtime is largest at plus 1.75, then frequent travel.
+
+173
+00:14:17,913 --> 00:14:21,540
+Higher pay and more stock options lower it.
+
+174
+00:14:21,540 --> 00:14:23,807
+Right, a boosted tree's importance.
+
+175
+00:14:23,807 --> 00:14:27,433
+Overtime tops both, so the drivers hold up.
+
+176
+00:14:27,433 --> 00:14:29,700
+They are associations, not causes.
+
+177
+00:14:30,300 --> 00:14:38,557
+Scores are out of fold: each person is scored by a model that never saw their outcome.
+
+178
+00:14:38,557 --> 00:14:44,871
+Most current staff sit low, with a thin tail of 67 high-risk people.
+
+179
+00:14:44,871 --> 00:14:50,700
+History validates the bands: 64 percent of the high band actually left.
+
+180
+00:14:51,300 --> 00:14:56,962
+The watch list ranks current employees by risk, identified by number only.
+
+181
+00:14:56,962 --> 00:15:04,982
+Each row lists the drivers pushing the score up and the first lever HR can act on.
+
+182
+00:15:04,982 --> 00:15:09,700
+For most high-risk people, the first conversation is about overtime.
+
+183
+00:15:10,300 --> 00:15:13,590
+Page eight, the action plan and simulator.
+
+184
+00:15:13,590 --> 00:15:19,700
+If we pulled these levers, what would we avoid, and at what cost?
+
+185
+00:15:20,300 --> 00:15:23,869
+The page opens with every lever at zero.
+
+186
+00:15:23,869 --> 00:15:34,131
+Cut overtime, raise pay for the bottom income quartile, promote people waiting five years or more, or move frequent travellers to rare travel.
+
+187
+00:15:34,131 --> 00:15:37,700
+Set the replacement cost, or reset the levers.
+
+188
+00:15:38,300 --> 00:15:41,079
+How does the simulator estimate this?
+
+189
+00:15:41,079 --> 00:15:44,321
+Take one real employee, risk 71.5 percent.
+
+190
+00:15:44,321 --> 00:15:47,100
+The pay raise applies for certain.
+
+191
+00:15:47,100 --> 00:15:57,289
+The other three levers apply with a probability, so they branch into eight paths, each with a weight and a new risk.
+
+192
+00:15:57,289 --> 00:15:59,605
+Weight them together: 47.3 percent.
+
+193
+00:15:59,605 --> 00:16:04,700
+Add that drop up across everyone, and you get leavers avoided.
+
+194
+00:16:05,300 --> 00:16:14,118
+Now the example scenario, one lever at a time: overtime, then pay, promotion and travel.
+
+195
+00:16:14,118 --> 00:16:24,700
+Attrition falls to 13.5 percent, about 39 fewer leavers, saving more in replacement cost than the raise costs.
+
+196
+00:16:25,300 --> 00:16:27,531
+Each lever on its own.
+
+197
+00:16:27,531 --> 00:16:30,208
+Overtime does most of the work.
+
+198
+00:16:30,208 --> 00:16:34,223
+Pay alone saves a fraction of what it costs.
+
+199
+00:16:34,223 --> 00:16:42,700
+And read promotion with care: in the raw data, people waiting five years leave less, because they are long-tenured.
+
+200
+00:16:43,300 --> 00:16:44,163
+Finally, ownership.
+
+201
+00:16:44,163 --> 00:16:51,068
+Every driver gets one owning function, one action and one live KPI that follows your filters.
+
+202
+00:16:51,068 --> 00:16:59,700
+Read the simulator as an order of magnitude: pilot each lever, measure it, and re-fit the model on new data.
+
+203
+00:17:00,300 --> 00:17:06,700
+The last page, data and definitions, is where anyone can check the numbers.
+
+204
+00:17:07,300 --> 00:17:09,487
+Six checks, all passing.
+
+205
+00:17:09,487 --> 00:17:17,687
+1,470 rows, no nulls, no duplicate employees, three constant columns dropped, and the header cleaned.
+
+206
+00:17:17,687 --> 00:17:23,700
+237 out of 1,470 reconciles to 16.12 percent on every page.
+
+207
+00:17:24,300 --> 00:17:30,088
+The metric dictionary defines every measure once, and every chart reuses it.
+
+208
+00:17:30,088 --> 00:17:40,700
+Below it, the method, how the models were trained, the fairness rules, and the limits: one synthetic snapshot, where drivers are associations.
+
+209
+00:17:41,300 --> 00:17:46,512
+Story one: a CHRO preparing a board update, no filters.
+
+210
+00:17:46,512 --> 00:17:56,415
+The overview sizes it: 16.1 percent, Sales highest, R and D with most leavers, Sales level one at 42.1.
+
+211
+00:17:56,415 --> 00:18:04,233
+The risk page adds the model, AUC 0.80, overtime first, 67 people at high risk.
+
+212
+00:18:04,233 --> 00:18:09,967
+The action plan closes it: 13.5 percent, about 39 fewer leavers.
+
+213
+00:18:09,967 --> 00:18:15,700
+The message: a workload-first plan could cut attrition by a sixth.
+
+214
+00:18:16,300 --> 00:18:24,441
+Story two: the Sales department head filters to Sales, 446 people at 20.6 percent.
+
+215
+00:18:24,441 --> 00:18:30,837
+Organization shows Sales Representatives at 39.8, almost all at level one.
+
+216
+00:18:30,837 --> 00:18:36,652
+Engagement shows frequent travellers on overtime leaving at 66.7 percent.
+
+217
+00:18:36,652 --> 00:18:41,885
+The watch list holds 29 high-risk people, overtime first.
+
+218
+00:18:41,885 --> 00:18:47,700
+Cutting overtime and travel would avoid about ten Sales leavers.
+
+219
+00:18:48,300 --> 00:18:52,500
+Story three: Comp and Benefits compares two raises.
+
+220
+00:18:52,500 --> 00:19:01,950
+Ten percent for people underpaid for their level reaches 291 people, costs 1.33 million, and avoids 3.2 leavers.
+
+221
+00:19:01,950 --> 00:19:09,300
+Ten percent for the bottom quartile reaches 369, costs 1.04 million, and avoids 4.8.
+
+222
+00:19:09,300 --> 00:19:09,825
+Why?
+
+223
+00:19:09,825 --> 00:19:15,075
+The model weighs absolute pay, not pay relative to peers.
+
+224
+00:19:15,075 --> 00:19:16,650
+Neither pays back.
+
+225
+00:19:16,650 --> 00:19:17,700
+Overtime does.
+
+226
+00:19:18,300 --> 00:19:20,490
+Before acting, remember the limits.
+
+227
+00:19:20,490 --> 00:19:22,681
+This is fictional, single-snapshot data.
+
+228
+00:19:22,681 --> 00:19:24,871
+Drivers are associations, not causes.
+
+229
+00:19:24,871 --> 00:19:27,938
+Small groups are flagged for a reason.
+
+230
+00:19:27,938 --> 00:19:30,129
+Scores are decision support only.
+
+231
+00:19:30,129 --> 00:19:33,195
+And protected traits stay out of scoring.
+
+232
+00:19:33,195 --> 00:19:36,700
+Confirm against current data and pilot every lever.
+
+233
+00:19:37,300 --> 00:19:38,358
+In summary.
+
+234
+00:19:38,358 --> 00:19:42,592
+Attrition is 16.1 percent, concentrated in junior roles.
+
+235
+00:19:42,592 --> 00:19:47,354
+Overtime is the strongest driver, 30.5 against 10.4 percent.
+
+236
+00:19:47,354 --> 00:19:51,058
+Pay matters mostly through level and equity.
+
+237
+00:19:51,058 --> 00:19:56,879
+The first year and a new manager are the risky moments.
+
+238
+00:19:56,879 --> 00:20:02,700
+And a workload-first plan could bring attrition to about 13.5 percent.
+
+239
+00:20:03,300 --> 00:20:08,665
+Open the live dashboard to explore it yourself.
+
+240
+00:20:08,665 --> 00:20:12,688
+Press Reset all to start fresh.
+
+241
+00:20:12,688 --> 00:20:14,700
+Thanks for watching.
+

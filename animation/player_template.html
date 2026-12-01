@@ -1,0 +1,382 @@
+<meta charset="utf-8">
+<title>Attrition Atlas Explainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Public+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: player chrome (title, stage, controls, chapter list) around a fixed 1920×1080 stage that is scaled to fit. The stage keeps the dashboard's light palette in every theme. */
+:root{
+  --bg:#eef1f5; --panel:#ffffff; --fg:#15202c; --fg2:#3d4a59; --muted:#677486; --line:#dbe1e8; --accent:#264f8c; --accent-soft:#e3ebf6;
+  --f-display:"Bricolage Grotesque","Public Sans",system-ui,sans-serif; --f-body:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0f1216;--panel:#171b20;--fg:#e8edf2;--fg2:#c2cbd5;--muted:#8e9aa8;--line:#2a3139;--accent:#86aee6;--accent-soft:#1f2c3d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1216;--panel:#171b20;--fg:#e8edf2;--fg2:#c2cbd5;--muted:#8e9aa8;--line:#2a3139;--accent:#86aee6;--accent-soft:#1f2c3d;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:14px;margin:0}
+.wrap{max-width:1500px;margin:0 auto;padding-inline:16px;padding-block:16px 32px;display:grid;gap:12px}
+.head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.head h1{font-family:var(--f-display);font-size:24px;margin:0;letter-spacing:-.01em}
+.head p{margin:0;color:var(--muted);font-size:13px}
+.viewport{position:relative;width:100%;aspect-ratio:16/9;max-width:100%;background:#f4f6f8;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:#f4f6f8;color:#15202c;font-family:var(--f-body)}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.controls button,.controls select{border:1px solid var(--line);background:var(--panel);border-radius:7px;padding:6px 12px;cursor:pointer;font:inherit;color:inherit}
+.controls button.primary{background:var(--accent);border-color:var(--accent);color:var(--panel);font-weight:600;min-width:86px}
+.controls button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+#scrub{flex:1 1 260px;min-width:0;accent-color:var(--accent)}
+#time{font-variant-numeric:tabular-nums;color:var(--fg2);font-size:13px;min-width:96px;text-align:center}
+.chapters{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px}
+.chapters button{all:unset;cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:8px 10px;display:grid;gap:2px}
+.chapters button b{font-size:13px} .chapters button span{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.chapters button[aria-current="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.chapters button:focus-visible,.controls :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.foot{font-size:12px;color:var(--muted)}
+/* ---------- stage internals (fixed light palette, matches the dashboard tokens) ---------- */
+#stage .layer{position:absolute;inset:0;visibility:hidden;opacity:0}
+#stage .abs{position:absolute}
+#stage .hdr{position:absolute;left:48px;top:30px;right:48px;display:flex;justify-content:space-between;font-size:20px;color:#677486;letter-spacing:.06em;text-transform:uppercase;font-weight:600}
+#stage .t-display{font-family:var(--f-display);font-weight:700;letter-spacing:-.015em;line-height:1.05}
+#stage .card{position:absolute;background:#fff;border:1.5px solid #dbe1e8;border-radius:18px;box-shadow:0 2px 4px rgba(21,32,44,.05),0 8px 26px rgba(21,32,44,.06)}
+#stage .card h3{position:absolute;left:28px;top:20px;margin:0;font-size:27px;font-weight:700;color:#15202c}
+#stage .card .sub{position:absolute;left:28px;top:58px;right:28px;font-size:19px;color:#677486}
+#stage .kpi{position:absolute;background:#fff;border:1.5px solid #dbe1e8;border-radius:16px;padding:18px 22px;display:flex;flex-direction:column;gap:4px}
+#stage .kpi .l{font-size:19px;color:#677486;font-weight:600}
+#stage .kpi .v{font-family:var(--f-display);font-size:46px;font-weight:700;letter-spacing:-.01em;line-height:1.1;color:#15202c}
+#stage .kpi .d{font-size:18px;color:#677486}
+#stage .kpi .d.bad{color:#b8361f} #stage .kpi .d.good{color:#1d7a48}
+#stage .sowhat{position:absolute;font-size:31px;line-height:1.4;color:#15202c;border-left:6px solid #d4572e;padding-left:22px}
+#stage .sowhat b{font-weight:700}
+#stage .chip{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1.5px solid #dbe1e8;border-radius:999px;padding:6px 10px 6px 18px;font-size:20px;color:#15202c}
+#stage .chip b{color:#677486;font-weight:600;font-size:17px}
+#stage .chip i{font-style:normal;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#677486;background:#eef1f5}
+#stage .note{position:absolute;background:#eef1f5;border-radius:14px;padding:16px 22px;font-size:22px;line-height:1.45;color:#3d4a59}
+#stage .caveat{position:absolute;display:flex;gap:12px;align-items:flex-start;background:#fff6f2;border:1.5px solid #f0c3b0;border-left:6px solid #b8361f;border-radius:12px;padding:12px 18px;font-size:21px;line-height:1.4;color:#5a2a1c;max-width:820px}
+#stage .caveat::before{content:"⚠";font-size:22px;color:#b8361f}
+#stage .callout{position:absolute;background:#15202c;color:#fff;border-radius:12px;padding:12px 18px;font-size:22px;line-height:1.35;max-width:640px;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+#stage .callout b{color:#ffb18f}
+#stage .tag{display:inline-block;border-radius:999px;padding:3px 12px;font-size:17px;font-weight:700}
+#stage .decision{position:absolute;left:50%;bottom:150px;transform:translateX(-50%);background:#264f8c;color:#fff;border-radius:16px;padding:18px 30px;font-size:26px;display:flex;gap:18px;align-items:center;white-space:nowrap;box-shadow:0 12px 34px rgba(38,79,140,.3)}
+#stage .decision b{font-family:var(--f-display);font-size:28px}
+#stage .decision span.k{font-size:17px;text-transform:uppercase;letter-spacing:.1em;opacity:.75}
+#stage table.t{border-collapse:collapse;width:100%;font-size:20px;font-variant-numeric:tabular-nums}
+#stage table.t th{background:#eef1f5;color:#677486;font-size:17px;font-weight:600;text-align:left;padding:10px 14px}
+#stage table.t td{padding:10px 14px;border-bottom:1px solid #e8ecf1;color:#15202c;white-space:nowrap}
+#stage table.t td.n,#stage table.t th.n{text-align:right}
+#stage .pill{display:inline-block;border-radius:999px;padding:2px 12px;font-size:16px;font-weight:700}
+#stage .pill.High{background:#f6ddd6;color:#b8361f} #stage .pill.Medium{background:#f6ead0;color:#8a6200} #stage .pill.Low{background:#eef1f5;color:#677486}
+#stage .tile{position:absolute;background:#eef1f5;border-radius:16px;padding:18px 22px;display:flex;flex-direction:column;gap:4px;border:2px solid transparent}
+#stage .tile .l{font-size:19px;color:#677486;font-weight:600}
+#stage .tile .v{font-family:var(--f-display);font-size:48px;font-weight:700;line-height:1.1}
+#stage .tile .d{font-size:18px;color:#3d4a59}
+#stage .rail{position:absolute;left:0;top:0;bottom:0;width:330px;background:#fff;border-right:1.5px solid #dbe1e8;padding:96px 22px 22px;display:flex;flex-direction:column;gap:6px}
+#stage .rail .brand{font-family:var(--f-display);font-weight:700;font-size:30px;margin-bottom:14px}
+#stage .rail .it{display:grid;grid-template-columns:30px 1fr;gap:2px 8px;padding:9px 12px;border-radius:10px;font-size:20px;color:#3d4a59}
+#stage .rail .it .n{color:#677486;font-size:17px;padding-top:2px}
+#stage .rail .it small{grid-column:2;color:#677486;font-size:15px}
+#stage .rail .it.on{background:#e3ebf6;color:#264f8c;font-weight:700}
+#stage .cursor{position:absolute;left:0;top:0;width:34px;height:34px;pointer-events:none;z-index:40;filter:drop-shadow(0 3px 5px rgba(0,0,0,.35))}
+#stage .ripple{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;border:4px solid #264f8c;z-index:39;pointer-events:none;opacity:0}
+#stage .ripple.r{border-color:#b8361f}
+#stage .badge{position:absolute;z-index:41;background:#15202c;color:#fff;border-radius:8px;padding:6px 12px;font-size:19px;font-weight:700;white-space:nowrap;opacity:0}
+#stage .tip{position:absolute;z-index:38;background:#fff;border:1.5px solid #dbe1e8;border-radius:12px;padding:14px 18px;font-size:19px;line-height:1.45;box-shadow:0 10px 28px rgba(0,0,0,.14);min-width:260px;opacity:0}
+#stage .tip .tt{font-weight:700;margin-bottom:4px}
+#stage .tip .g{display:grid;grid-template-columns:auto auto;gap:2px 22px;font-variant-numeric:tabular-nums}
+#stage .tip .g b{text-align:right}
+#stage .menu{position:absolute;z-index:38;background:#fff;border:1.5px solid #dbe1e8;border-radius:12px;padding:8px;box-shadow:0 10px 28px rgba(0,0,0,.16);font-size:19px;min-width:330px;opacity:0}
+#stage .menu div{padding:8px 12px;border-radius:7px}
+#stage .menu .h{color:#677486;font-size:16px}
+#stage .menu .hl{background:#e3ebf6;color:#264f8c;font-weight:600}
+#stage .caption{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);max-width:1560px;background:rgba(21,32,44,.88);color:#fff;font-size:30px;line-height:1.35;padding:12px 26px;border-radius:12px;text-align:center;z-index:60}
+#stage .caption:empty{display:none}
+#stage .caption.off{display:none}
+#stage .progress{position:absolute;left:0;bottom:0;height:6px;background:#264f8c;z-index:61;width:0}
+@media (prefers-reduced-motion: reduce){ .chapters button{transition:none} }
+</style>
+
+<div class="wrap">
+  <div class="head"><h1>Attrition Atlas Explainer</h1><p>An animated, chapter-by-chapter tour of every feature in the Attrition Atlas dashboard. Captions are on by default.</p></div>
+  <div class="viewport" id="viewport"><div id="stage"><div class="caption" id="caption"></div><div class="progress" id="progress"></div></div></div>
+  <div class="controls" role="group" aria-label="Playback controls">
+    <button class="primary" id="play" type="button">▶ Play</button>
+    <button id="back" type="button" aria-label="Previous scene">⏮</button>
+    <button id="fwd" type="button" aria-label="Next scene">⏭</button>
+    <input id="scrub" type="range" min="0" max="1000" step="1" value="0" aria-label="Timeline">
+    <span id="time">0:00 / 0:00</span>
+    <select id="speed" aria-label="Playback speed"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select>
+    <button id="cc" type="button" aria-pressed="true">CC</button>
+    <button id="fs" type="button">Full screen</button>
+  </div>
+  <div class="chapters" id="chapters" aria-label="Chapters"></div>
+  <p class="foot">Data: IBM HR Analytics Employee Attrition sample (fictional, single snapshot). Every number comes from the dashboard or its verified walkthrough. Live dashboard: https://tush95ar.github.io/hr-attrition-atlas/</p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+"use strict";
+const D = /*__DATA__*/null;
+/*__SCENES__*/
+</script>
+<script>
+"use strict";
+/* ============================================================ helpers */
+const W = 1920, NS = "http://www.w3.org/2000/svg";
+const C = { bg:"#f4f6f8", surface:"#ffffff", surface2:"#eef1f5", fg:"#15202c", fg2:"#3d4a59", muted:"#677486", line:"#dbe1e8", grid:"#e8ecf1", axis:"#c3ccd6",
+  accent:"#264f8c", accentSoft:"#e3ebf6", left:"#d4572e", stay:"#6f8aa6", smalln:"#b9c0c8", good:"#1d7a48", bad:"#b8361f",
+  c1:"#2a78d6", c2:"#1baf7a", c3:"#4a3aa7", divNeg:"#2f6fbf", divMid:"#ecebe7", divPos:"#c9372c", seq:["#fdf1eb","#f3b496","#cf5a32","#7a2309"] };
+const DK = { bg:"#0f1216", surface:"#171b20", surface2:"#1e242b", fg:"#e8edf2", fg2:"#c2cbd5", muted:"#8e9aa8", line:"#2a3139", left:"#e0603a", stay:"#7c95b2", accent:"#86aee6" };
+const BASE = 16.1, SMALL = 20;
+let uid = 0;
+function mk(tag, attrs = {}, parent, html){ const e = document.createElement(tag); for (const k in attrs){ if (k === "style" && typeof attrs[k] === "object") Object.assign(e.style, attrs[k]); else if (k === "cls") e.className = attrs[k]; else e.setAttribute(k, attrs[k]); } if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; }
+function sv(tag, attrs = {}, parent, text){ const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; }
+const px = (x, y, w, h) => ({ left: x + "px", top: y + "px", ...(w != null ? { width: w + "px" } : {}), ...(h != null ? { height: h + "px" } : {}) });
+function hex2rgb(h){ h = h.replace("#",""); return [0,2,4].map(i => parseInt(h.slice(i, i+2), 16)); }
+function mix(a, b, t){ const A = hex2rgb(a), B = hex2rgb(b); return "rgb(" + A.map((v,i) => Math.round(v + (B[i]-v)*t)).join(",") + ")"; }
+function seq(r){ const t = Math.max(0, Math.min(1, r/45)), s = (C.seq.length-1)*t, i = Math.min(C.seq.length-2, Math.floor(s)); return mix(C.seq[i], C.seq[i+1], s-i); }
+function divc(lift){ const t = Math.max(-1, Math.min(1, Math.log2(Math.max(lift, 1e-3))/1.6)); return t < 0 ? mix(C.divMid, C.divNeg, -t) : mix(C.divMid, C.divPos, t); }
+function ink(bg){ const m = bg.match(/\d+/g).map(Number); return (0.299*m[0]+0.587*m[1]+0.114*m[2])/255 > 0.58 ? C.fg : "#ffffff"; }
+const fmtPct = v => v.toFixed(1) + "%";
+const money = v => "$" + Math.round(v).toLocaleString("en-US");
+const moneyK = v => Math.abs(v) >= 1e6 ? "$" + (v/1e6).toFixed(2) + "M" : "$" + Math.round(v/1e3) + "K";
+let STAGE, SCALE = 1;
+function rel(el){ const r = el.getBoundingClientRect(), s = STAGE.getBoundingClientRect(); return { x:(r.left - s.left)/SCALE, y:(r.top - s.top)/SCALE, w:r.width/SCALE, h:r.height/SCALE }; }
+function center(el){ const r = rel(el); return [r.x + r.w/2, r.y + r.h/2]; }
+function hatch(svg, color){ const id = "h" + (++uid); const d = sv("defs", {}, svg); const p = sv("pattern", { id, width: 10, height: 10, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, d); sv("rect", { width: 10, height: 10, fill: color }, p); sv("line", { x1: 0, y1: 0, x2: 0, y2: 10, stroke: "#ffffff", "stroke-width": 4 }, p); return "url(#" + id + ")"; }
+
+const H = {
+  C, DK, BASE, mk, sv, px, seq, divc, ink, mix, fmtPct, money, moneyK, center, rel,
+  /* text block */
+  text(L, o){ const e = mk("div", { cls: "abs " + (o.cls || "") , style: { ...px(o.x, o.y, o.w), fontSize: (o.size || 28) + "px", fontWeight: o.weight || 400, color: o.color || C.fg, lineHeight: o.lh || 1.3, textAlign: o.align || "left", ...(o.style || {}) } }, L, o.html); return e; },
+  /* page title card with rail */
+  titleCard(L, o){
+    this.rail(L, o.page);
+    const g = mk("div", { cls: "abs", style: px(430, 300, 1380) }, L);
+    const k = mk("div", { style: { fontSize: "24px", color: C.muted, textTransform: "uppercase", letterSpacing: ".1em", fontWeight: 700 } }, g, o.kicker);
+    const t = mk("div", { cls: "t-display", style: { fontSize: "108px", color: C.fg, margin: "14px 0 22px" } }, g, o.title);
+    const a = mk("div", { style: { fontSize: "34px", color: C.fg2 } }, g, "For " + o.aud);
+    const q = mk("div", { style: { fontSize: "40px", color: C.accent, fontWeight: 600, marginTop: "26px", maxWidth: "1300px", lineHeight: 1.3 } }, g, o.q);
+    return { all: [k, t, a, q] };
+  },
+  rail(L, active){
+    const r = mk("div", { cls: "rail" }, L); mk("div", { cls: "brand" }, r, "Attrition Atlas");
+    const PAGES = [["1","Executive overview","CHRO & leadership"],["2","Organization & roles","Dept heads & HRBPs"],["3","Workforce demographics","DEI & HRBPs"],["4","Compensation & rewards","Comp & Benefits"],["5","Career, tenure & growth","Talent & L&D"],["6","Engagement & workload","HRBPs & People Ops"],["7","Drivers & flight risk","People Analytics"],["8","Action plan & simulator","Leadership"],["·","Data & definitions","Method & dictionary"]];
+    const items = PAGES.map(([n,t,a], i) => mk("div", { cls: "it" + (i === active ? " on" : "") }, r, `<span class="n">${n}</span><span>${t}</span><small>${a}</small>`));
+    return { el: r, items };
+  },
+  /* breadcrumb header used on chart scenes */
+  crumb(L, page, title){ return mk("div", { cls: "abs", style: { ...px(64, 84, 1792), fontSize: "22px", color: C.muted } }, L, `Page ${page} · <b style="color:${C.fg}">${title}</b>`); },
+  card(L, o){ const e = mk("div", { cls: "card", style: px(o.x, o.y, o.w, o.h) }, L); if (o.title) mk("h3", {}, e, o.title); if (o.sub) mk("div", { cls: "sub" }, e, o.sub); return e; },
+  kpis(L, o){
+    const n = o.cards.length, gap = 18, w = (o.w - gap*(n-1)) / n;
+    return o.cards.map((c, i) => { const e = mk("div", { cls: "kpi", style: px(o.x + i*(w+gap), o.y, w, o.h || 140) }, L);
+      mk("span", { cls: "l" }, e, c[0]); const v = mk("span", { cls: "v" }, e, c[1]); mk("span", { cls: "d " + (c[3] || "") }, e, c[2] || ""); e._v = v; return e; });
+  },
+  sowhat(L, o){ const html = o.html.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>"); const e = mk("div", { cls: "sowhat", style: px(o.x, o.y, o.w) }, L);
+    const tmp = document.createElement("div"); tmp.innerHTML = html; const words = [];
+    tmp.childNodes.forEach(nd => { const bold = nd.nodeType === 1; (nd.textContent.match(/\S+\s*/g) || []).forEach(wd => { const s = mk(bold ? "b" : "span", { style: { opacity: 0 } }, e, wd.replace(/ /g, "&nbsp;").replace(/&nbsp;$/, " ")); words.push(s); }); });
+    e._words = words; return e; },
+  note(L, o){ return mk("div", { cls: "note", style: px(o.x, o.y, o.w) }, L, o.html); },
+  caveat(L, o){ return mk("div", { cls: "caveat", style: { ...px(o.x, o.y, o.w) } }, L, `<span>${o.html}</span>`); },
+  callout(L, o){ return mk("div", { cls: "callout", style: px(o.x, o.y, o.w) }, L, o.html); },
+  decision(L, owner, action){ return mk("div", { cls: "decision" }, L, `<span class="k">Decision</span><b>${owner}</b><span>→ ${action}</span>`); },
+  tile(L, o){ const e = mk("div", { cls: "tile", style: px(o.x, o.y, o.w, o.h) }, L, `<span class="l">${o.l}</span><span class="v" style="color:${o.color || C.fg}">${o.v}</span><span class="d">${o.d || ""}</span>`); return e; },
+  table(L, o){
+    const box = mk("div", { cls: "abs", style: { ...px(o.x, o.y, o.w), background: "#fff", border: "1.5px solid " + C.line, borderRadius: "14px", overflow: "hidden" } }, L);
+    const t = mk("table", { cls: "t" }, box);
+    mk("thead", {}, t, "<tr>" + o.cols.map(c => `<th class="${c.n ? "n" : ""}">${c.t}</th>`).join("") + "</tr>");
+    const tb = mk("tbody", {}, t);
+    const rows = o.rows.map(r => mk("tr", {}, tb, r.map((v, i) => `<td class="${o.cols[i].n ? "n" : ""}">${v}</td>`).join("")));
+    box._rows = rows; box._head = t.querySelector("thead tr"); return box;
+  },
+  /* ---------- charts ---------- */
+  svgAt(L, x, y, w, h){ const s = sv("svg", { width: w, height: h, viewBox: `0 0 ${w} ${h}` }); s.style.position = "absolute"; s.style.left = x + "px"; s.style.top = y + "px"; s.style.overflow = "visible"; L.appendChild(s); return s; },
+  bars(L, o){
+    const s = this.svgAt(L, o.x, o.y, o.w, o.h), horiz = !!o.horiz, data = o.data, max = o.max || Math.max(20, Math.ceil(Math.max(...data.map(d => d.r)) / 10) * 10);
+    const fmt = o.fmt || (d => d.n < SMALL ? "n<20" : d.r.toFixed(1) + "%");
+    const col = o.color || (d => d.n < SMALL ? C.smalln : d.r >= BASE ? C.left : C.stay);
+    const hp = hatch(s, C.smalln);
+    const lw = horiz ? (o.labelW || 260) : 56, top = horiz ? 10 : 34, bot = horiz ? 34 : 56, right = horiz ? 96 : 16;
+    const pw = o.w - lw - right, ph = o.h - top - bot;
+    const bars = [], vals = [], cats = [];
+    // grid
+    for (let v = 0; v <= max; v += (o.step || 10)){
+      if (horiz){ const X = lw + v/max*pw; sv("line", { x1: X, x2: X, y1: top, y2: top+ph, stroke: C.grid, "stroke-width": 1.5 }, s); sv("text", { x: X, y: top+ph+28, "text-anchor": "middle", "font-size": 17, fill: C.muted }, s, v + (o.unit ?? "%")); }
+      else { const Y = top + ph - v/max*ph; sv("line", { x1: lw, x2: lw+pw, y1: Y, y2: Y, stroke: C.grid, "stroke-width": 1.5 }, s); sv("text", { x: lw-10, y: Y+6, "text-anchor": "end", "font-size": 17, fill: C.muted }, s, v + (o.unit ?? "%")); }
+    }
+    const band = (horiz ? ph : pw) / data.length, bw = Math.min(band * 0.62, o.barMax || (horiz ? 38 : 110));
+    data.forEach((d, i) => {
+      const val = o.value ? o.value(d) : d.r, len = val/max * (horiz ? pw : ph), small = d.n < SMALL && !o.noSmall;
+      let r;
+      if (horiz){ const Y = top + i*band + (band-bw)/2; r = sv("rect", { x: lw, y: Y, width: Math.max(len, 0.01), height: bw, rx: 5, fill: small ? hp : col(d) }, s);
+        vals.push(sv("text", { x: lw + len + 10, y: Y + bw/2 + 7, "font-size": 19, fill: C.fg2, "font-weight": 600 }, s, fmt(d)));
+        cats.push(sv("text", { x: lw - 14, y: Y + bw/2 + 7, "text-anchor": "end", "font-size": 19, fill: C.fg2 }, s, d.label || d.k)); }
+      else { const X = lw + i*band + (band-bw)/2; r = sv("rect", { x: X, y: top + ph - len, width: bw, height: Math.max(len, 0.01), rx: 5, fill: small ? hp : col(d) }, s);
+        vals.push(sv("text", { x: X + bw/2, y: top + ph - len - 10, "text-anchor": "middle", "font-size": 19, fill: C.fg2, "font-weight": 600 }, s, fmt(d)));
+        const lab = String(d.label || d.k), words = lab.split(" "), t = sv("text", { x: X + bw/2, y: top + ph + 26, "text-anchor": "middle", "font-size": 18, fill: C.fg2 }, s);
+        if (lab.length > 14 && words.length > 1){ const mid = Math.ceil(words.length/2); sv("tspan", { x: X + bw/2, dy: 0 }, t, words.slice(0, mid).join(" ")); sv("tspan", { x: X + bw/2, dy: 21 }, t, words.slice(mid).join(" ")); } else t.textContent = lab;
+        cats.push(t); }
+      r._d = d; bars.push(r);
+    });
+    let line = null, lineLab = null;
+    if (o.baseline !== false){
+      if (horiz){ const X = lw + BASE/max*pw; line = sv("line", { x1: X, x2: X, y1: top - 6, y2: top + ph, stroke: C.fg2, "stroke-width": 2.5, "stroke-dasharray": "9 7" }, s); lineLab = sv("text", { x: X + 8, y: top + 4, "font-size": 16, fill: C.fg2, "font-weight": 600 }, s, "Co. 16.1%"); }
+      else { const Y = top + ph - BASE/max*ph; line = sv("line", { x1: lw, x2: lw + pw, y1: Y, y2: Y, stroke: C.fg2, "stroke-width": 2.5, "stroke-dasharray": "9 7" }, s); lineLab = sv("text", { x: lw + pw, y: Y - 9, "text-anchor": "end", "font-size": 16, fill: C.fg2, "font-weight": 600 }, s, "Company 16.1%"); }
+    }
+    sv(horiz ? "line" : "line", horiz ? { x1: lw, x2: lw, y1: top, y2: top+ph, stroke: C.axis, "stroke-width": 2 } : { x1: lw, x2: lw+pw, y1: top+ph, y2: top+ph, stroke: C.axis, "stroke-width": 2 }, s);
+    return { svg: s, bars, vals, cats, line, lineLab, horiz };
+  },
+  grow(tl, ch, t, o = {}){
+    const dur = o.dur || 0.7, st = o.stagger ?? 0.08;
+    tl.from(ch.bars, { [ch.horiz ? "scaleX" : "scaleY"]: 0, transformOrigin: ch.horiz ? "0% 50%" : "50% 100%", duration: dur, stagger: st, ease: "power2.out" }, t);
+    tl.from(ch.vals, { opacity: 0, duration: 0.3, stagger: st }, t + dur*0.7);
+    if (ch.cats) tl.from(ch.cats, { opacity: 0, duration: 0.3, stagger: st*0.5 }, t);
+    if (ch.line && o.line !== false) this.drawLine(tl, ch, t + dur + st*ch.bars.length*0.5);
+  },
+  drawLine(tl, ch, t){ tl.from(ch.line, { [ch.horiz ? "scaleY" : "scaleX"]: 0, transformOrigin: ch.horiz ? "50% 100%" : "0% 50%", duration: 0.6, ease: "power1.inOut" }, t); tl.from(ch.lineLab, { opacity: 0, duration: 0.3 }, t + 0.5); },
+  gbars(L, o){
+    // grouped vertical bars: o.cats, o.series [{name,color,vals:[{r,n}]}]
+    const s = this.svgAt(L, o.x, o.y, o.w, o.h), max = o.max, lw = 60, top = 30, bot = 56, pw = o.w - lw - 16, ph = o.h - top - bot;
+    for (let v = 0; v <= max; v += (o.step || 10)){ const Y = top + ph - v/max*ph; sv("line", { x1: lw, x2: lw+pw, y1: Y, y2: Y, stroke: C.grid, "stroke-width": 1.5 }, s); sv("text", { x: lw-10, y: Y+6, "text-anchor": "end", "font-size": 17, fill: C.muted }, s, v + (o.unit ?? "%")); }
+    const band = pw / o.cats.length, ns = o.series.length, bw = Math.min(band*0.78/ns, o.barMax || 80), hp = hatch(s, C.smalln);
+    const bars = [], vals = [], cats = [];
+    o.cats.forEach((c, i) => { cats.push(sv("text", { x: lw + i*band + band/2, y: top + ph + 28, "text-anchor": "middle", "font-size": 18, fill: C.fg2 }, s, c)); });
+    o.series.forEach((se, j) => se.vals.forEach((d, i) => {
+      const v = d.r, len = v/max*ph, X = lw + i*band + (band - bw*ns)/2 + j*bw, small = d.n != null && d.n < SMALL;
+      const r = sv("rect", { x: X + 2, y: top + ph - len, width: bw - 4, height: Math.max(len, .01), rx: 4, fill: small ? hp : se.color }, s); r._d = d; bars.push(r);
+      if (o.labels !== false) vals.push(sv("text", { x: X + bw/2, y: top + ph - len - 9, "text-anchor": "middle", "font-size": 17, fill: C.fg2, "font-weight": 600 }, s, small ? "n<20" : (o.fmt ? o.fmt(v) : v.toFixed(1) + "%")));
+    }));
+    let line = null, lineLab = null;
+    if (o.baseline){ const Y = top + ph - BASE/max*ph; line = sv("line", { x1: lw, x2: lw+pw, y1: Y, y2: Y, stroke: C.fg2, "stroke-width": 2.5, "stroke-dasharray": "9 7" }, s); lineLab = sv("text", { x: lw+pw, y: Y-9, "text-anchor": "end", "font-size": 16, fill: C.fg2, "font-weight": 600 }, s, "Company 16.1%"); }
+    sv("line", { x1: lw, x2: lw+pw, y1: top+ph, y2: top+ph, stroke: C.axis, "stroke-width": 2 }, s);
+    return { svg: s, bars, vals, cats, line, lineLab, horiz: false };
+  },
+  heat(L, o){
+    // o.rows labels, o.cols labels, o.cells[row][col] = {r,n}
+    const s = this.svgAt(L, o.x, o.y, o.w, o.h), lw = o.labelW || 230, top = 44, cw = (o.w - lw) / o.cols.length, ch = (o.h - top) / o.rows.length;
+    o.cols.forEach((c, j) => sv("text", { x: lw + j*cw + cw/2, y: 28, "text-anchor": "middle", "font-size": 19, fill: C.fg2, "font-weight": 600 }, s, c));
+    const rowsL = o.rows.map((r, i) => sv("text", { x: lw - 14, y: top + i*ch + ch/2 + 7, "text-anchor": "end", "font-size": 19, fill: C.fg2, "font-weight": 600 }, s, r));
+    const cells = [];
+    o.rows.forEach((r, i) => { cells.push([]); o.cols.forEach((c, j) => {
+      const d = o.cells[i][j], small = d.n < SMALL, bg = small ? C.surface2 : seq(d.r);
+      const g = sv("g", {}, s); sv("rect", { x: lw + j*cw + 3, y: top + i*ch + 3, width: cw - 6, height: ch - 6, rx: 8, fill: bg }, g);
+      sv("text", { x: lw + j*cw + cw/2, y: top + i*ch + ch/2 + 8, "text-anchor": "middle", "font-size": o.fs || 24, "font-weight": 700, fill: small ? C.muted : ink(bg) }, g, small ? "n=" + d.n : d.r.toFixed(1) + "%");
+      g._d = d; cells[i].push(g); }); });
+    return { svg: s, cells, flat: cells.flat(), rowsL };
+  },
+  fadeIn(tl, els, t, o = {}){ tl.from(els, { opacity: 0, y: o.y ?? 16, duration: o.dur || 0.45, stagger: o.stagger ?? 0.06, ease: "power2.out" }, t); },
+  pop(tl, els, t, o = {}){ tl.from(els, { opacity: 0, scale: 0.7, transformOrigin: "50% 50%", duration: o.dur || 0.4, stagger: o.stagger ?? 0.04, ease: "back.out(1.6)" }, t); },
+  words(tl, e, t, dur = 2.2){ tl.to(e._words, { opacity: 1, duration: 0.18, stagger: dur / Math.max(1, e._words.length) }, t); },
+  /* reversible text swap: shows the previous text before t and `after` from t on, in both play and scrub directions */
+  setText(tl, el, after, t){ const before = el._txt != null ? el._txt : el.innerHTML; el._txt = after; const p = { v: 0 };
+    tl.fromTo(p, { v: 0 }, { v: 1, duration: 0.01, immediateRender: false, onUpdate: () => { el.innerHTML = p.v >= 0.5 ? after : before; } }, t); },
+  count(tl, el, from, to, fmt, t, dur = 1){ const p = { v: from }; el.textContent = fmt(to); tl.fromTo(p, { v: from }, { v: to, duration: dur, ease: "power1.out", onUpdate: () => { el.textContent = fmt(p.v); } }, t); },
+  /* ---------- cursor & interaction ---------- */
+  cursor(L){ const c = mk("div", { cls: "cursor" }, L, `<svg viewBox="0 0 24 24" width="34" height="34"><path d="M3 2l7.5 19 2.6-7.8L21 10.6z" fill="#15202c" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>`);
+    const rp = mk("div", { cls: "ripple" }, L), rpr = mk("div", { cls: "ripple r" }, L); gsap.set(c, { x: 1500, y: 900 }); return { L, c, rp, rpr, x: 1500, y: 900 }; },
+  move(tl, cu, target, t, dur = 0.8){ const [x, y] = Array.isArray(target) ? target : center(target); tl.fromTo(cu.c, { x: cu.x, y: cu.y }, { x, y, duration: dur, ease: "power2.inOut", immediateRender: false }, t); cu.x = x; cu.y = y; return t + dur; },
+  click(tl, cu, t, right = false){ const rp = right ? cu.rpr : cu.rp; tl.set(rp, { x: cu.x, y: cu.y }, t); tl.fromTo(rp, { scale: 0.3, opacity: 1 }, { scale: 1.4, opacity: 0, duration: 0.55, ease: "power2.out", immediateRender: false }, t); tl.to(cu.c, { scale: 0.82, duration: 0.1, yoyo: true, repeat: 1 }, t); },
+  badge(tl, cu, text, t, hold = 1.6){ const bd = mk("div", { cls: "badge", style: px(cu.x + 30, cu.y - 54) }, cu.L, text); tl.fromTo(bd, { opacity: 0 }, { opacity: 1, duration: 0.2, immediateRender: false }, t); tl.to(bd, { opacity: 0, duration: 0.2 }, t + hold); },
+  tip(L, o){ const e = mk("div", { cls: "tip", style: px(o.x, o.y) }, L, `<div class="tt">${o.title}</div><div class="g">${o.rows.map(([a, b]) => `<span>${a}</span><b>${b}</b>`).join("")}</div>${o.warn ? `<div style="color:${C.bad};margin-top:6px">⚠ ${o.warn}</div>` : ""}${o.foot ? `<div style="color:${C.muted};margin-top:6px;font-size:16px">${o.foot}</div>` : ""}`); return e; },
+  show(tl, e, t, hold){ tl.fromTo(e, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.25 }, t); if (hold != null) tl.to(e, { opacity: 0, duration: 0.25 }, t + hold); },
+  hide(tl, e, t){ tl.to(e, { opacity: 0, duration: 0.25 }, t); },
+  menu(L, o){ return mk("div", { cls: "menu", style: px(o.x, o.y) }, L, `<div class="h">${o.head}</div>` + o.items.map((it, i) => `<div class="${i === o.hl ? "hl" : ""}">${it}</div>`).join("")); },
+  /* arc path */
+  arc(cx, cy, r0, r1, a0, a1){ const p = (r, a) => [cx + r*Math.cos(a - Math.PI/2), cy + r*Math.sin(a - Math.PI/2)]; const lg = a1 - a0 > Math.PI ? 1 : 0;
+    const [x0, y0] = p(r1, a0), [x1, y1] = p(r1, a1), [x2, y2] = p(r0, a1), [x3, y3] = p(r0, a0);
+    return `M${x0},${y0}A${r1},${r1} 0 ${lg} 1 ${x1},${y1}L${x2},${y2}A${r0},${r0} 0 ${lg} 0 ${x3},${y3}Z`; },
+  /* line chart */
+  lines(L, o){
+    const s = this.svgAt(L, o.x, o.y, o.w, o.h), lw = 66, top = 20, bot = 60, pw = o.w - lw - (o.right || 30), ph = o.h - top - bot;
+    const X = v => lw + (v - o.xmin)/(o.xmax - o.xmin)*pw, Y = v => top + ph - (v - o.ymin)/(o.ymax - o.ymin)*ph;
+    for (let v = o.ymin; v <= o.ymax; v += o.ystep){ sv("line", { x1: lw, x2: lw+pw, y1: Y(v), y2: Y(v), stroke: C.grid, "stroke-width": 1.5 }, s); sv("text", { x: lw-10, y: Y(v)+6, "text-anchor": "end", "font-size": 17, fill: C.muted }, s, v + (o.yunit ?? "%")); }
+    for (let v = o.xmin; v <= o.xmax; v += o.xstep) sv("text", { x: X(v), y: top+ph+28, "text-anchor": "middle", "font-size": 17, fill: C.muted }, s, o.xfmt ? o.xfmt(v) : v);
+    if (o.xlab) sv("text", { x: lw + pw/2, y: top + ph + 54, "text-anchor": "middle", "font-size": 18, fill: C.muted }, s, o.xlab);
+    sv("line", { x1: lw, x2: lw+pw, y1: top+ph, y2: top+ph, stroke: C.axis, "stroke-width": 2 }, s);
+    let line = null, lineLab = null;
+    if (o.baseline){ line = sv("line", { x1: lw, x2: lw+pw, y1: Y(BASE), y2: Y(BASE), stroke: C.fg2, "stroke-width": 2.5, "stroke-dasharray": "9 7" }, s); lineLab = sv("text", { x: lw+pw, y: Y(BASE)-9, "text-anchor": "end", "font-size": 16, fill: C.fg2, "font-weight": 600 }, s, "Company 16.1%"); }
+    const paths = [], dots = [], ends = [];
+    o.series.forEach(se => {
+      let d = "";
+      se.pts.forEach((p, i) => { if (o.step && i > 0){ d += `H${X(p[0])}V${Y(p[1])}`; } else d += (i ? "L" : "M") + X(p[0]) + "," + Y(p[1]); });
+      const pa = sv("path", { d, fill: "none", stroke: se.color, "stroke-width": 4, "stroke-linejoin": "round" }, s); paths.push(pa);
+      const ds = [];
+      if (!o.step) se.pts.forEach(p => ds.push(sv("circle", { cx: X(p[0]), cy: Y(p[1]), r: 7, fill: p[2] ? "#fff" : se.color, stroke: se.color, "stroke-width": 3 }, s)));
+      dots.push(ds);
+      const last = se.pts[se.pts.length - 1]; if (o.endLabels) ends.push(sv("text", { x: X(last[0]) + 10, y: Y(last[1]) + 6, "font-size": 18, fill: se.color, "font-weight": 700 }, s, se.name));
+    });
+    return { svg: s, paths, dots, ends, line, lineLab, X, Y, horiz: false };
+  },
+  drawPath(tl, p, t, dur = 1.4){ const len = p.getTotalLength(); tl.fromTo(p, { strokeDasharray: len, strokeDashoffset: len }, { strokeDashoffset: 0, duration: dur, ease: "power1.inOut" }, t); },
+  /* people icon grid */
+  people(L, o){ const s = this.svgAt(L, o.x, o.y, o.w, o.h), cols = o.cols, sz = o.size || 34, out = [];
+    for (let i = 0; i < o.n; i++){ const cx = (i % cols)*sz*1.25 + sz/2, cy = Math.floor(i/cols)*sz*1.45 + sz/2, g = sv("g", { transform: `translate(${cx},${cy})` }, s);
+      sv("circle", { cx: 0, cy: -sz*0.28, r: sz*0.2, fill: o.color(i) }, g); sv("path", { d: `M${-sz*0.34},${sz*0.42}Q${-sz*0.34},${-sz*0.02} 0,${-sz*0.02}Q${sz*0.34},${-sz*0.02} ${sz*0.34},${sz*0.42}Z`, fill: o.color(i) }, g); out.push(g); }
+    return out; },
+};
+</script>
+<script>
+"use strict";
+/* ============================================================ player */
+(async function(){
+  STAGE = document.getElementById("stage");
+  const VP = document.getElementById("viewport"), CAP = document.getElementById("caption"), PROG = document.getElementById("progress");
+  try { await document.fonts.ready; } catch (e) {}
+  const master = gsap.timeline({ paused: true });
+  const marks = []; let t0 = 0;
+  const wordsOf = s => s.split(/\s+/).filter(Boolean);
+  for (const sc of SCENES){
+    const L = mk("div", { cls: "layer" }, STAGE);
+    mk("div", { cls: "hdr" }, L, `<span>${sc.chapterTitle}</span><span>${sc.id}</span>`);
+    const tl = gsap.timeline();
+    L.style.visibility = "visible"; L.style.opacity = "0";
+    try { sc.build(L, tl, H, D); } catch (e) { console.error("Scene " + sc.id + " failed", e); mk("div", { cls: "abs", style: { ...px(64, 400, 1700), fontSize: "30px", color: C.bad } }, L, "This scene failed to render: " + sc.id); }
+    L.style.visibility = ""; L.style.opacity = "";
+    master.fromTo(L, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.35, immediateRender: false }, t0);
+    master.add(tl, t0 + 0.15);
+    master.to(L, { autoAlpha: 0, duration: 0.35 }, t0 + sc.dur - 0.35);
+    // caption cues: split narration into sentences, time by word share
+    const sents = sc.narration.match(/.+?[.!?]["”]?(?=\s|$)/g).map(s => s.trim()).filter(Boolean);
+    const total = sents.reduce((a, s) => a + wordsOf(s).length, 0); let acc = 0;
+    const cues = sents.map(s => { const st = t0 + 0.3 + (acc / total) * (sc.dur - 0.6); acc += wordsOf(s).length; return { t: st, text: s }; });
+    marks.push({ sc, start: t0, end: t0 + sc.dur, cues });
+    t0 += sc.dur;
+  }
+  master.set({}, {}, t0);
+  const TOTAL = t0;
+  // scale stage
+  function fit(){ SCALE = VP.clientWidth / W; STAGE.style.transform = `scale(${SCALE})`; }
+  fit(); new ResizeObserver(fit).observe(VP);
+  // ui
+  const play = document.getElementById("play"), scrub = document.getElementById("scrub"), time = document.getElementById("time"), cc = document.getElementById("cc");
+  scrub.max = Math.round(TOTAL * 10);
+  const mmss = s => Math.floor(s/60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
+  const chapters = []; marks.forEach(m => { if (!chapters.length || chapters[chapters.length-1].key !== m.sc.chapter) chapters.push({ key: m.sc.chapter, title: m.sc.chapterTitle, start: m.start }); });
+  const chBox = document.getElementById("chapters");
+  chBox.innerHTML = chapters.map((c, i) => `<button type="button" data-i="${i}"><b>${c.title}</b><span>${mmss(c.start)}</span></button>`).join("");
+  chBox.querySelectorAll("button").forEach(b => b.onclick = () => { master.seek(chapters[+b.dataset.i].start + 0.01, false); sync(); });
+  let lastCap = "";
+  function sync(){
+    const t = master.time();
+    scrub.value = Math.round(t * 10); time.textContent = mmss(t) + " / " + mmss(TOTAL);
+    PROG.style.width = (t / TOTAL * 100) + "%";
+    const m = marks.find(x => t >= x.start && t < x.end) || marks[marks.length - 1];
+    let cap = ""; for (const c of m.cues) if (t >= c.t) cap = c.text;
+    if (cap !== lastCap){ CAP.textContent = cap; lastCap = cap; }
+    const ci = chapters.findIndex((c, i) => t >= c.start && (i === chapters.length - 1 || t < chapters[i+1].start));
+    chBox.querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-current", i === ci ? "true" : "false"));
+    play.textContent = master.paused() || master.progress() >= 1 ? "▶ Play" : "❚❚ Pause";
+  }
+  master.eventCallback("onUpdate", sync);
+  master.eventCallback("onComplete", () => { master.pause(); sync(); });
+  play.onclick = () => { if (master.progress() >= 1) master.seek(0, false); master.paused(!master.paused()); sync(); };
+  scrub.oninput = () => { master.seek(scrub.value / 10, false); sync(); };
+  const jump = d => { const t = master.time(); const i = marks.findIndex(x => t >= x.start && t < x.end); const j = Math.max(0, Math.min(marks.length - 1, (i < 0 ? marks.length - 1 : i) + d)); master.seek(marks[j].start + 0.01, false); sync(); };
+  document.getElementById("back").onclick = () => jump(-1); document.getElementById("fwd").onclick = () => jump(1);
+  document.getElementById("speed").onchange = e => master.timeScale(+e.target.value);
+  cc.onclick = () => { const on = cc.getAttribute("aria-pressed") !== "true"; cc.setAttribute("aria-pressed", on); CAP.classList.toggle("off", !on); };
+  document.getElementById("fs").onclick = () => { const p = VP.requestFullscreen ? VP.requestFullscreen() : null; if (p && p.catch) p.catch(() => {}); };
+  document.addEventListener("keydown", e => { if (e.target.closest("input,select")) return; if (e.code === "Space"){ e.preventDefault(); play.click(); } if (e.key === "ArrowRight") jump(1); if (e.key === "ArrowLeft") jump(-1); });
+  // poster: show the first scene's settled title frame
+  master.seek(Math.min(3.5, marks[0].end - 0.5), false); sync(); master.pause();
+  window.__explainer = { master, marks, TOTAL, seek: t => { master.seek(t, false); sync(); } };
+})();
+</script>
