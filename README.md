@@ -4,6 +4,7 @@ An eight-page, cross-functional HR attrition dashboard built on the IBM HR Analy
 
 **Live dashboard:** https://tush95ar.github.io/hr-attrition-atlas/
 **PDF snapshot:** [hr_attrition_dashboard.pdf](hr_attrition_dashboard.pdf) has linked contents, a link strip on every section and bookmarks.
+**Guided tour:** [walkthrough.md](walkthrough.md) goes through every page and chart in depth. It was generated from [walkthrough_prompt.md](walkthrough_prompt.md).
 
 ## Pages
 
